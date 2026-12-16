@@ -1,0 +1,57 @@
+tipo_dia,periodo,dimensao,categoria,viagens
+"Fim de Semana","Entre picos","classe","A",1291041
+"Fim de Semana","Entre picos","classe","B",5431345
+"Fim de Semana","Entre picos","classe","C",11044846
+"Fim de Semana","Entre picos","classe","DE",8797853
+"Fim de Semana","Entre picos","motivo","Outros",14030618
+"Fim de Semana","Entre picos","motivo","casa",8147645
+"Fim de Semana","Entre picos","motivo","trabalho",4388110
+"Fim de Semana","Noite","classe","A",548780
+"Fim de Semana","Noite","classe","B",2592326
+"Fim de Semana","Noite","classe","C",6489186
+"Fim de Semana","Noite","classe","DE",5191497
+"Fim de Semana","Noite","motivo","Outros",7422033
+"Fim de Semana","Noite","motivo","casa",5239999
+"Fim de Semana","Noite","motivo","trabalho",2164420
+"Fim de Semana","Pico manha","classe","A",443419
+"Fim de Semana","Pico manha","classe","B",2127050
+"Fim de Semana","Pico manha","classe","C",5104153
+"Fim de Semana","Pico manha","classe","DE",4086304
+"Fim de Semana","Pico manha","motivo","Outros",6186788
+"Fim de Semana","Pico manha","motivo","casa",3120346
+"Fim de Semana","Pico manha","motivo","trabalho",2457334
+"Fim de Semana","Pico tarde","classe","A",522281
+"Fim de Semana","Pico tarde","classe","B",2093209
+"Fim de Semana","Pico tarde","classe","C",4358483
+"Fim de Semana","Pico tarde","classe","DE",3620565
+"Fim de Semana","Pico tarde","motivo","Outros",5771184
+"Fim de Semana","Pico tarde","motivo","casa",3302676
+"Fim de Semana","Pico tarde","motivo","trabalho",1524675
+"Semana","Entre picos","classe","A",4832339
+"Semana","Entre picos","classe","B",19191180
+"Semana","Entre picos","classe","C",35449906
+"Semana","Entre picos","classe","DE",27832879
+"Semana","Entre picos","motivo","Outros",41278755
+"Semana","Entre picos","motivo","casa",23099428
+"Semana","Entre picos","motivo","trabalho",22925421
+"Semana","Noite","classe","A",1405541
+"Semana","Noite","classe","B",6936346
+"Semana","Noite","classe","C",16374445
+"Semana","Noite","classe","DE",12730089
+"Semana","Noite","motivo","Outros",17918299
+"Semana","Noite","motivo","casa",13258010
+"Semana","Noite","motivo","trabalho",6271648
+"Semana","Pico manha","classe","A",1949192
+"Semana","Pico manha","classe","B",8552073
+"Semana","Pico manha","classe","C",18458187
+"Semana","Pico manha","classe","DE",14364408
+"Semana","Pico manha","motivo","Outros",21119872
+"Semana","Pico manha","motivo","casa",8653940
+"Semana","Pico manha","motivo","trabalho",13551052
+"Semana","Pico tarde","classe","A",2032467
+"Semana","Pico tarde","classe","B",8304349
+"Semana","Pico tarde","classe","C",15275743
+"Semana","Pico tarde","classe","DE",12264327
+"Semana","Pico tarde","motivo","Outros",19388182
+"Semana","Pico tarde","motivo","casa",12823178
+"Semana","Pico tarde","motivo","trabalho",5666474

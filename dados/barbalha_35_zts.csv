@@ -1,0 +1,36 @@
+zt_id,zona,macrosetor,zona_pddu,distrito,situacao,populacao,renda_media_rs,lat,lon,perfil_urbano,eixos_pddu_art72,score_pois_ref
+1,"ZT-01 Centro Histórico (Matriz)","Núcleo Central","ZCH","Barbalha (Sede)","Urbana",2700,2950,-7.31180,-39.30460,"Capela/Igreja Matriz, prefeitura, serviços públicos e patrimônio histórico","VII, VIII, IX",10400
+2,"ZT-02 Centro Comercial (ZCS)","Núcleo Central","ZCS","Barbalha (Sede)","Urbana",2500,3150,-7.30820,-39.30220,"Faixa de comércio varejista/atacadista e Av. General Costa Cavalcante","X",9200
+3,"ZT-03 Rosário","Núcleo Central","ZR2","Barbalha (Sede)","Urbana",3850,2150,-7.31680,-39.30650,"Bairro tradicional adensado com escolas e comércio de bairro (Rua Major Sampaio)","IX",2400
+4,"ZT-04 Alto do Rosário","Sede Sudoeste","ZR3","Barbalha (Sede)","Urbana",2800,1520,-7.31980,-39.31250,"Residencial de média densidade (setor sudoeste)","V",950
+5,"ZT-05 Nossa Senhora de Fátima","Núcleo Central","ZR2","Barbalha (Sede)","Urbana",3750,1980,-7.31280,-39.31150,"Residencial consolidado entre Centro e Cirolândia","V, VI",1950
+6,"ZT-06 Santo Antônio (Polo Hospitalar)","Núcleo Central","ZR2 / Saúde","Barbalha (Sede)","Urbana",2350,2620,-7.31680,-39.29950,"Hospital Santo Antônio (rede 495 leitos), clínicas e serviços de saúde","VIII",6900
+7,"ZT-07 Santo Antônio Sul (Monumento)","Sede Sul","ZR2 / CE-060","Barbalha (Sede)","Urbana",1800,2150,-7.32350,-39.30250,"Monumento Santo Antônio e corredor Av. Paulo Maurício / CE-060 sul","IV, VIII",1900
+8,"ZT-08 Cirolândia Centro","Eixo Cirolândia-Malvinas","ZR1","Barbalha (Sede)","Urbana",4200,1950,-7.30420,-39.31280,"Nó viário de alta densidade; comércio local e escolas","I, V, VI, VII",3100
+9,"ZT-09 Cirolândia Oeste (Populares)","Eixo Cirolândia-Malvinas","ZR1 / ZR2","Barbalha (Sede)","Urbana",3200,1720,-7.30450,-39.31700,"Conjunto das Populares e expansão residencial adensada","I, V, VI",1450
+10,"ZT-10 Buriti (Hosp. São Vicente / UFCA)","Eixo Cirolândia-Malvinas","ZR2 / Institucional","Barbalha (Sede)","Urbana",2450,2850,-7.30200,-39.31600,"Hospital Maternidade São Vicente de Paulo e Faculdade de Medicina UFCA","I, II",8200
+11,"ZT-11 Buriti Oeste","Eixo Cirolândia-Malvinas","ZR2","Barbalha (Sede)","Urbana",2050,2450,-7.30050,-39.32020,"Transição urbana entre Buriti e Malvinas","I, II",1650
+12,"ZT-12 Malvinas Núcleo","Eixo Cirolândia-Malvinas","ZR1","Barbalha (Sede)","Urbana",4800,1540,-7.29700,-39.32200,"Núcleo populoso residencial com comércio de bairro e escolas","I, II",1850
+13,"ZT-13 Malvinas Expansão (ZEIS)","Eixo Cirolândia-Malvinas","ZEIS / ZEU","Barbalha (Sede)","Urbana",3300,1380,-7.29450,-39.32700,"Expansão popular oeste/noroeste com demanda por transporte coletivo","I, II",850
+14,"ZT-14 Santo André","Sede Oeste","ZR3 / ZEU","Barbalha (Sede)","Urbana",3250,1580,-7.30720,-39.32150,"Área de expansão residencial — destino de 3 novos eixos do Art. 72","V, VI, VII",1150
+15,"ZT-15 Alto da Alegria Urbano","Sede Leste","ZR2","Barbalha (Sede)","Urbana",2750,2450,-7.30550,-39.29520,"Bairro consolidado com equipamentos escolares e serviços","III",2050
+16,"ZT-16 Alto da Alegria Leste (CE-293)","Sede Leste","ZEU / CE-293","Barbalha (Sede)","Urbana",1450,2100,-7.30200,-39.28850,"Conexão direta à CE-293 e vetor leste","III",850
+17,"ZT-17 Bela Vista","Eixo Norte / Industrial","ZR2 / ZR3","Barbalha (Sede)","Urbana",1250,3200,-7.29750,-39.30700,"Bairro de renda média-alta próximo ao eixo norte","I, X",1850
+18,"ZT-18 Jardim dos Ipês / J. B. Sampaio","Eixo Norte / Industrial","ZR3 / ZEU","Barbalha (Sede)","Urbana",1121,2950,-7.29350,-39.31250,"Loteamentos residenciais interligados pelos eixos I e II","I, II",1100
+19,"ZT-19 Distrito Industrial Norte (ZI)","Eixo Norte / Industrial","ZI","Barbalha (Sede)","Urbana",700,3100,-7.28900,-39.30650,"Indústrias de transformação (28,8% dos empregos formais RAIS) e logística","X, XII",3900
+20,"ZT-20 Av. Leão Sampaio Norte (Alta Renda)","Corredor CRAJUBAR (Norte)","ZEU / Alta Renda","Barbalha (Sede)","Periurbana",1450,8900,-7.27400,-39.31550,"Setor de maior rendimento (R$ 6,5k–13,2k/mês no mapa IPECE) e condomínios CE-060","XII",2900
+21,"ZT-21 Av. Leão Sampaio Sul (Saúde/Serv.)","Corredor CRAJUBAR (Norte)","ZCS / ZEU","Barbalha (Sede)","Periurbana",1650,5200,-7.28350,-39.31250,"Cluster de clínicas/saúde (CNES), serviços e comércio rodoviário CE-060","XII",4100
+22,"ZT-22 Sítio Lagoa (Eixo Juazeiro)","Corredor CRAJUBAR (Norte)","ZEU / MR","Barbalha (Sede)","Rural",1550,3800,-7.26900,-39.32500,"Ligação Barbalha ↔ Juazeiro do Norte via Rua Pedro Luciano de Souza","XII",1450
+23,"ZT-23 Mata dos Limas (Eixo Crato)","Corredor CRAJUBAR (Norte)","ZEU / MR","Barbalha (Sede)","Rural",1350,2350,-7.27650,-39.34350,"Ligação Barbalha ↔ Crato via CE-293 / Rua Dr. Luciano Torres de Melo","XIII",1200
+24,"ZT-24 Sítio Venha-Ver / Rural Noroeste","Rural Norte","MR","Barbalha (Sede)","Rural",1150,1480,-7.28400,-39.36000,"Localidades rurais noroeste (drenagem prioritária Art. 134 X)","Art. 134 X",450
+25,"ZT-25 Distrito Estrela (Núcleo Urbano)","Distrito Estrela","ZUD","Estrela","Urbana",2519,1620,-7.26850,-39.26700,"Núcleo urbano distrital (81% urbano) com cluster escolar e CNES nordeste","Art. 45 / XI",1850
+26,"ZT-26 Estrela Rural / Eixo Aeroporto","Distrito Estrela","MR","Estrela","Rural",587,1380,-7.25400,-39.28600,"Corredor Distrito Estrela ↔ Aeroporto de Juazeiro do Norte","XI",450
+27,"ZT-27 Bulandeira / CE-293 Leste","Rural Leste","MR / CE-293","Barbalha (Sede)","Rural",1391,1420,-7.28950,-39.24200,"Corredor CE-293 rumo a Missão Velha com escolas rurais","CE-293",650
+28,"ZT-28 Santana (ZUD)","Rural Leste","ZUD","Barbalha (Sede)","Rural",1750,1380,-7.31900,-39.25900,"Zona Urbana Distrital definida no Art. 45 do PDDU 2025","Art. 45",850
+29,"ZT-29 Baixio / Rio Salamanca / Sudeste","Rural Leste","MR","Barbalha (Sede)","Rural",1100,1240,-7.34500,-39.26300,"Baixios do Rio Salamanca (Art. 134 VIII) e agricultura familiar","Art. 134 VIII",350
+30,"ZT-30 Arajara (Núcleo & Arajara Park)","Distrito Arajara","ZUD / MUES","Arajara","Rural/Distrital",1950,1350,-7.33350,-39.40250,"Arajara Park, núcleo distrital, turismo ecológico e preservação Soldadinho-do-Araripe","Art. 45 / 57",2800
+31,"ZT-31 Arajara Oeste (Encosta Araripe)","Distrito Arajara","MUES / ZPA","Arajara","Rural",2050,1150,-7.34600,-39.42400,"Sítios rurais da encosta da Chapada com escolas dispersas","Art. 53 / 60",650
+32,"ZT-32 Arajara Leste / Riacho do Meio","Distrito Arajara","MUES / ZUS","Arajara","Rural",1579,1220,-7.32600,-39.35800,"Transição entre Arajara e Sede; Monumento Natural Riacho do Meio","Art. 57 / 134",550
+33,"ZT-33 Caldas (Balneário & Núcleo ZUD)","Distrito Caldas","ZUD / MUES","Caldas","Urbana/Distrital",1850,1520,-7.37200,-39.34900,"Balneário do Caldas, turismo serrano e eixo CE-060","Art. 45 / 57",2950
+34,"ZT-34 Caldas Sul / Sítios Serranos (CE-060)","Distrito Caldas","MUES / MR","Caldas","Rural",1786,1280,-7.40500,-39.33800,"Corredor CE-060 rumo a Jardim e ocupações serranas","CE-060 Sul",600
+35,"ZT-35 Chapada do Araripe / FLONA & Sul","Distrito Caldas","ZPA / MR","Caldas","Rural",1050,1180,-7.46500,-39.41500,"Borda da FLONA Araripe e comunidades rurais do extremo sul municipal","Art. 60",300

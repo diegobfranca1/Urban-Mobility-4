@@ -1,0 +1,185 @@
+﻿cod_ibge,municipio,uf,regiao_metropolitana,regiao_imediata,pop_censo_2022,porte_urbano,pct_urbana_est,frota_est,pct_motos_frota,pct_autos_frota,renda_media_rs,obitos_moto_pct,tem_tp_regular
+2300101,Abaiara,CE,Interior do Ceará,Brejo Santo,10038,Pequeno Porte I,57.4,3011,65.0,21.0,1696,83.2,0
+2300150,Acarape,CE,Interior do Ceará,Redenção-Acarape,14027,Pequeno Porte I,60.1,4208,65.0,21.0,1714,83.2,0
+2300200,Acaraú,CE,Interior do Ceará,Acaraú,65264,Médio Porte,72.1,25453,59.0,27.0,1947,75.5,1
+2300309,Acopiara,CE,Interior do Ceará,Iguatu,44962,Pequeno Porte II,69.2,15287,65.0,21.0,1854,83.2,0
+2300408,Aiuaba,CE,Interior do Ceará,Juazeiro do Norte,14076,Pequeno Porte I,60.1,4223,65.0,21.0,1714,83.2,0
+2300507,Alcântaras,CE,RM de Sobral (RMS),Sobral,11369,Pequeno Porte I,74.4,3411,54.0,32.0,2202,69.1,0
+2300606,Altaneira,CE,Interior do Ceará,Juazeiro do Norte,6782,Pequeno Porte I,54.4,2035,65.0,21.0,1681,83.2,0
+2300705,Alto Santo,CE,Interior do Ceará,Russas - Limoeiro do Norte,14155,Pequeno Porte I,60.1,4246,65.0,21.0,1714,83.2,0
+2300754,Amontada,CE,Interior do Ceará,Itapipoca,42156,Pequeno Porte II,68.7,14333,65.0,21.0,1842,83.2,0
+2300804,Antonina do Norte,CE,Interior do Ceará,Juazeiro do Norte,7245,Pequeno Porte I,54.9,2174,65.0,21.0,1683,83.2,0
+2300903,Apuiarés,CE,Interior do Ceará,Itapagé,12928,Pequeno Porte I,59.4,3878,65.0,21.0,1709,83.2,0
+2301000,Aquiraz,CE,RM de Fortaleza (RMF),Fortaleza,80645,Médio Porte,89.7,31452,54.0,32.0,2517,69.1,1
+2301109,Aracati,CE,Interior do Ceará,Aracati,75113,Médio Porte,73.2,29294,59.0,27.0,1991,75.5,1
+2301208,Aracoiaba,CE,Interior do Ceará,Redenção-Acarape,25553,Pequeno Porte II,64.8,8688,65.0,21.0,1766,83.2,0
+2301257,Ararendá,CE,Interior do Ceará,Crateús,11096,Pequeno Porte I,58.2,3329,65.0,21.0,1700,83.2,0
+2301307,Araripe,CE,Interior do Ceará,Juazeiro do Norte,19783,Pequeno Porte I,62.8,5935,65.0,21.0,1740,83.2,0
+2301406,Aratuba,CE,Interior do Ceará,Redenção-Acarape,11224,Pequeno Porte I,58.3,3367,65.0,21.0,1701,83.2,0
+2301505,Arneiroz,CE,Interior do Ceará,Tauá,7429,Pequeno Porte I,55.1,2229,65.0,21.0,1684,83.2,0
+2301604,Assaré,CE,Interior do Ceará,Juazeiro do Norte,21697,Pequeno Porte II,63.5,7377,65.0,21.0,1749,83.2,0
+2301703,Aurora,CE,Interior do Ceará,Juazeiro do Norte,23714,Pequeno Porte II,64.2,8063,65.0,21.0,1758,83.2,0
+2301802,Baixio,CE,Interior do Ceará,Icó,5704,Pequeno Porte I,53.0,1711,65.0,21.0,1676,83.2,0
+2301851,Banabuiú,CE,Interior do Ceará,Quixadá,17195,Pequeno Porte I,61.7,5158,65.0,21.0,1728,83.2,0
+2301901,Barbalha,CE,RM do Cariri (RMC),Juazeiro do Norte,75033,Médio Porte,71.8,30873,54.0,31.0,2150,83.3,1
+2301950,Barreira,CE,Interior do Ceará,Redenção-Acarape,22392,Pequeno Porte II,63.7,7613,65.0,21.0,1752,83.2,0
+2302008,Barro,CE,Interior do Ceará,Brejo Santo,19381,Pequeno Porte I,62.6,5814,65.0,21.0,1738,83.2,0
+2302057,Barroquinha,CE,Interior do Ceará,Camocim,14567,Pequeno Porte I,60.4,4370,65.0,21.0,1716,83.2,0
+2302107,Baturité,CE,Interior do Ceará,Redenção-Acarape,35218,Pequeno Porte II,67.3,11974,65.0,21.0,1810,83.2,0
+2302206,Beberibe,CE,RM de Fortaleza (RMF),Fortaleza,53114,Médio Porte,86.5,20714,54.0,32.0,2391,69.1,1
+2302305,Bela Cruz,CE,Interior do Ceará,Acaraú,32775,Pequeno Porte II,66.7,11144,65.0,21.0,1799,83.2,0
+2302404,Boa Viagem,CE,Interior do Ceará,Canindé,50411,Médio Porte,70.1,19660,59.0,27.0,1879,75.5,0
+2302503,Brejo Santo,CE,Interior do Ceará,Brejo Santo,51090,Médio Porte,70.2,19925,59.0,27.0,1882,75.5,0
+2302602,Camocim,CE,Interior do Ceará,Camocim,62326,Médio Porte,71.7,24307,59.0,27.0,1933,75.5,1
+2302701,Campos Sales,CE,Interior do Ceará,Juazeiro do Norte,25135,Pequeno Porte II,64.6,8546,65.0,21.0,1764,83.2,0
+2302800,Canindé,CE,Interior do Ceará,Canindé,74174,Médio Porte,73.1,28928,59.0,27.0,1987,75.5,1
+2302909,Capistrano,CE,Interior do Ceará,Redenção-Acarape,17254,Pequeno Porte I,61.7,5176,65.0,21.0,1728,83.2,0
+2303006,Caridade,CE,Interior do Ceará,Canindé,16377,Pequeno Porte I,61.3,4913,65.0,21.0,1724,83.2,0
+2303105,Cariré,CE,Interior do Ceará,Sobral,17632,Pequeno Porte I,61.9,5290,65.0,21.0,1730,83.2,0
+2303204,Caririaçu,CE,RM do Cariri (RMC),Juazeiro do Norte,26320,Pequeno Porte II,81.0,8949,54.0,32.0,2270,69.1,1
+2303303,Cariús,CE,Interior do Ceará,Iguatu,17015,Pequeno Porte I,61.6,5104,65.0,21.0,1727,83.2,0
+2303402,Carnaubal,CE,RM de Sobral (RMS),São Benedito - Ipu - Guaraciaba do Norte - Tianguá,17210,Pequeno Porte I,77.7,5163,54.0,32.0,2228,69.1,0
+2303501,Cascavel,CE,RM de Fortaleza (RMF),Fortaleza,72720,Médio Porte,88.9,28361,54.0,32.0,2481,69.1,1
+2303600,Catarina,CE,Interior do Ceará,Iguatu,10243,Pequeno Porte I,57.6,3073,65.0,21.0,1697,83.2,0
+2303659,Catunda,CE,Interior do Ceará,Sobral,10444,Pequeno Porte I,57.8,3133,65.0,21.0,1697,83.2,0
+2303709,Caucaia,CE,RM de Fortaleza (RMF),Fortaleza,355679,Grande Porte,89.4,138000,42.0,43.0,2380,65.0,1
+2303808,Cedro,CE,Interior do Ceará,Iguatu,22344,Pequeno Porte II,63.7,7597,65.0,21.0,1752,83.2,0
+2303907,Chaval,CE,Interior do Ceará,Camocim,12462,Pequeno Porte I,59.1,3739,65.0,21.0,1707,83.2,0
+2303931,Choró,CE,Interior do Ceará,Quixadá,12113,Pequeno Porte I,58.9,3634,65.0,21.0,1705,83.2,0
+2303956,Chorozinho,CE,RM de Fortaleza (RMF),Fortaleza,20163,Pequeno Porte II,78.9,6855,54.0,32.0,2242,69.1,1
+2304004,Coreaú,CE,Interior do Ceará,Sobral,20953,Pequeno Porte II,63.2,7124,65.0,21.0,1745,83.2,0
+2304103,Crateús,CE,Interior do Ceará,Crateús,76390,Médio Porte,73.3,29792,59.0,27.0,1997,75.5,1
+2304202,Crato,CE,RM do Cariri (RMC),Juazeiro do Norte,131050,Médio Porte,83.5,62400,51.0,34.0,2320,75.0,1
+2304236,Croatá,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,17481,Pequeno Porte I,61.8,5244,65.0,21.0,1729,83.2,0
+2304251,Cruz,CE,Interior do Ceará,Acaraú,29761,Pequeno Porte II,65.9,10119,65.0,21.0,1785,83.2,0
+2304269,Deputado Irapuan Pinheiro,CE,RM de Sobral (RMS),Quixadá,8932,Pequeno Porte I,72.5,2680,54.0,32.0,2191,69.1,0
+2304277,Ereré,CE,Interior do Ceará,Russas - Limoeiro do Norte,6474,Pequeno Porte I,54.0,1942,65.0,21.0,1679,83.2,0
+2304285,Eusébio,CE,RM de Fortaleza (RMF),Fortaleza,74170,Médio Porte,89.1,28926,54.0,32.0,2487,69.1,1
+2304301,Farias Brito,CE,RM do Cariri (RMC),Juazeiro do Norte,18217,Pequeno Porte I,78.1,5465,54.0,32.0,2233,69.1,1
+2304350,Forquilha,CE,Interior do Ceará,Sobral,24173,Pequeno Porte II,64.3,8219,65.0,21.0,1760,83.2,0
+2304400,Fortaleza,CE,RM de Fortaleza (RMF),Fortaleza,2428708,Metrópole,100.0,1265000,34.0,52.0,3450,56.0,1
+2304459,Fortim,CE,Interior do Ceará,Aracati,17294,Pequeno Porte I,61.7,5188,65.0,21.0,1729,83.2,0
+2304509,Frecheirinha,CE,Interior do Ceará,Sobral,15657,Pequeno Porte I,60.9,4697,65.0,21.0,1721,83.2,0
+2304608,General Sampaio,CE,RM de Sobral (RMS),Itapagé,6734,Pequeno Porte I,70.3,2020,54.0,32.0,2181,69.1,0
+2304657,Graça,CE,Interior do Ceará,Sobral,13801,Pequeno Porte I,59.9,4140,65.0,21.0,1713,83.2,0
+2304707,Granja,CE,Interior do Ceará,Camocim,53344,Médio Porte,70.5,20804,59.0,27.0,1892,75.5,0
+2304806,Granjeiro,CE,RM de Sobral (RMS),Juazeiro do Norte,4841,Pequeno Porte I,68.0,1452,54.0,32.0,2172,69.1,0
+2304905,Groaíras,CE,Interior do Ceará,Sobral,10910,Pequeno Porte I,58.1,3273,65.0,21.0,1700,83.2,0
+2304954,Guaiúba,CE,RM de Fortaleza (RMF),Fortaleza,24325,Pequeno Porte II,80.4,8270,54.0,32.0,2261,69.1,1
+2305001,Guaraciaba do Norte,CE,RM de Sobral (RMS),São Benedito - Ipu - Guaraciaba do Norte - Tianguá,42053,Pequeno Porte II,84.6,14298,54.0,32.0,2341,69.1,0
+2305100,Guaramiranga,CE,Interior do Ceará,Redenção-Acarape,5654,Pequeno Porte I,53.0,1696,65.0,21.0,1676,83.2,0
+2305209,Hidrolândia,CE,Interior do Ceará,Sobral,17855,Pequeno Porte I,62.0,5356,65.0,21.0,1731,83.2,0
+2305233,Horizonte,CE,RM de Fortaleza (RMF),Fortaleza,74755,Médio Porte,89.1,29154,54.0,32.0,2490,69.1,1
+2305266,Ibaretama,CE,Interior do Ceará,Quixadá,11956,Pequeno Porte I,58.8,3587,65.0,21.0,1704,83.2,0
+2305308,Ibiapina,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,23965,Pequeno Porte II,64.3,8148,65.0,21.0,1759,83.2,0
+2305332,Ibicuitinga,CE,Interior do Ceará,Quixadá,11611,Pequeno Porte I,58.6,3483,65.0,21.0,1703,83.2,0
+2305357,Icapuí,CE,Interior do Ceará,Aracati,21433,Pequeno Porte II,63.4,7287,65.0,21.0,1747,83.2,0
+2305407,Icó,CE,Interior do Ceará,Icó,62642,Médio Porte,71.8,24430,59.0,27.0,1935,75.5,1
+2305506,Iguatu,CE,Interior do Ceará,Iguatu,98064,Médio Porte,76.0,54800,58.0,28.0,2050,79.0,1
+2305605,Independência,CE,Interior do Ceará,Crateús,24024,Pequeno Porte II,64.3,8168,65.0,21.0,1759,83.2,0
+2305654,Ipaporanga,CE,Interior do Ceará,Crateús,11575,Pequeno Porte I,58.6,3472,65.0,21.0,1703,83.2,0
+2305704,Ipaumirim,CE,Interior do Ceará,Icó,12083,Pequeno Porte I,58.9,3625,65.0,21.0,1705,83.2,0
+2305803,Ipu,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,41081,Pequeno Porte II,68.5,13968,65.0,21.0,1837,83.2,0
+2305902,Ipueiras,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,36798,Pequeno Porte II,67.6,12511,65.0,21.0,1817,83.2,0
+2306009,Iracema,CE,Interior do Ceará,Russas - Limoeiro do Norte,14001,Pequeno Porte I,60.0,4200,65.0,21.0,1714,83.2,0
+2306108,Irauçuba,CE,Interior do Ceará,Itapagé,23915,Pequeno Porte II,64.2,8131,65.0,21.0,1759,83.2,0
+2306207,Itaiçaba,CE,Interior do Ceará,Aracati,7536,Pequeno Porte I,55.2,2261,65.0,21.0,1684,83.2,0
+2306256,Itaitinga,CE,RM de Fortaleza (RMF),Fortaleza,64650,Médio Porte,88.0,25214,54.0,32.0,2444,69.1,1
+2306306,Itapajé,CE,Interior do Ceará,Itapagé,46426,Pequeno Porte II,69.4,15785,65.0,21.0,1861,83.2,0
+2306405,Itapipoca,CE,Interior do Ceará,Itapipoca,131123,Médio Porte,77.5,57694,59.0,27.0,2246,75.5,1
+2306504,Itapiúna,CE,Interior do Ceará,Redenção-Acarape,17841,Pequeno Porte I,61.9,5352,65.0,21.0,1731,83.2,0
+2306553,Itarema,CE,Interior do Ceará,Acaraú,42957,Pequeno Porte II,68.8,14605,65.0,21.0,1845,83.2,0
+2306603,Itatira,CE,Interior do Ceará,Canindé,20424,Pequeno Porte II,63.0,6944,65.0,21.0,1743,83.2,0
+2306702,Jaguaretama,CE,Interior do Ceará,Russas - Limoeiro do Norte,17232,Pequeno Porte I,61.7,5170,65.0,21.0,1728,83.2,0
+2306801,Jaguaribara,CE,Interior do Ceará,Russas - Limoeiro do Norte,10356,Pequeno Porte I,57.7,3107,65.0,21.0,1697,83.2,0
+2306900,Jaguaribe,CE,Interior do Ceará,Russas - Limoeiro do Norte,33726,Pequeno Porte II,66.9,11467,65.0,21.0,1803,83.2,0
+2307007,Jaguaruana,CE,Interior do Ceará,Aracati,31701,Pequeno Porte II,66.4,10778,65.0,21.0,1794,83.2,0
+2307106,Jardim,CE,RM do Cariri (RMC),Juazeiro do Norte,27411,Pequeno Porte II,81.3,9320,54.0,32.0,2275,69.1,1
+2307205,Jati,CE,Interior do Ceará,Brejo Santo,7861,Pequeno Porte I,55.5,2358,65.0,21.0,1686,83.2,0
+2307254,Jijoca de Jericoacoara,CE,Interior do Ceará,Acaraú,25555,Pequeno Porte II,64.8,8689,65.0,21.0,1766,83.2,0
+2307304,Juazeiro do Norte,CE,RM do Cariri (RMC),Juazeiro do Norte,286120,Grande Porte,96.1,148500,49.0,36.0,2450,72.0,1
+2307403,Jucás,CE,Interior do Ceará,Iguatu,23922,Pequeno Porte II,64.2,8133,65.0,21.0,1759,83.2,0
+2307502,Lavras da Mangabeira,CE,Interior do Ceará,Juazeiro do Norte,30802,Pequeno Porte II,66.2,10473,65.0,21.0,1790,83.2,0
+2307601,Limoeiro do Norte,CE,Interior do Ceará,Russas - Limoeiro do Norte,59560,Médio Porte,71.4,23228,59.0,27.0,1921,75.5,1
+2307635,Madalena,CE,Interior do Ceará,Canindé,16896,Pequeno Porte I,61.5,5069,65.0,21.0,1727,83.2,0
+2307650,Maracanaú,CE,RM de Fortaleza (RMF),Fortaleza,234509,Grande Porte,99.5,98200,44.0,41.0,2480,68.0,1
+2307700,Maranguape,CE,RM de Fortaleza (RMF),Fortaleza,105093,Médio Porte,91.8,46241,48.0,38.0,2628,61.4,1
+2307809,Marco,CE,Interior do Ceará,Acaraú,25799,Pequeno Porte II,64.8,8772,65.0,21.0,1767,83.2,0
+2307908,Martinópole,CE,Interior do Ceará,Sobral,10846,Pequeno Porte I,58.1,3254,65.0,21.0,1699,83.2,0
+2308005,Massapê,CE,RM de Sobral (RMS),Sobral,37697,Pequeno Porte II,83.8,12817,54.0,32.0,2321,69.1,0
+2308104,Mauriti,CE,Interior do Ceará,Brejo Santo,45561,Pequeno Porte II,69.3,15491,65.0,21.0,1857,83.2,0
+2308203,Meruoca,CE,RM de Sobral (RMS),Sobral,15157,Pequeno Porte I,76.7,4547,54.0,32.0,2219,69.1,0
+2308302,Milagres,CE,Interior do Ceará,Brejo Santo,25900,Pequeno Porte II,64.9,8806,65.0,21.0,1768,83.2,0
+2308351,Milhã,CE,Interior do Ceará,Quixadá,14123,Pequeno Porte I,60.1,4237,65.0,21.0,1714,83.2,0
+2308377,Miraíma,CE,RM de Sobral (RMS),Itapipoca,14196,Pequeno Porte I,76.2,4259,54.0,32.0,2215,69.1,0
+2308401,Missão Velha,CE,RM do Cariri (RMC),Juazeiro do Norte,36822,Pequeno Porte II,83.6,12519,54.0,32.0,2317,69.1,1
+2308500,Mombaça,CE,Interior do Ceará,Iguatu,37735,Pequeno Porte II,67.8,12830,65.0,21.0,1822,83.2,0
+2308609,Monsenhor Tabosa,CE,Interior do Ceará,Crateús,17149,Pequeno Porte I,61.6,5145,65.0,21.0,1728,83.2,0
+2308708,Morada Nova,CE,Interior do Ceará,Russas - Limoeiro do Norte,61443,Médio Porte,71.6,23963,59.0,27.0,1929,75.5,1
+2308807,Moraújo,CE,RM de Sobral (RMS),Sobral,8254,Pequeno Porte I,71.9,2476,54.0,32.0,2188,69.1,0
+2308906,Morrinhos,CE,Interior do Ceará,Sobral,22753,Pequeno Porte II,63.8,7736,65.0,21.0,1753,83.2,0
+2309003,Mucambo,CE,Interior do Ceará,Sobral,13666,Pequeno Porte I,59.9,4100,65.0,21.0,1712,83.2,0
+2309102,Mulungu,CE,Interior do Ceará,Redenção-Acarape,10569,Pequeno Porte I,57.9,3171,65.0,21.0,1698,83.2,0
+2309201,Nova Olinda,CE,RM do Cariri (RMC),Juazeiro do Norte,15399,Pequeno Porte I,76.8,4620,54.0,32.0,2220,69.1,1
+2309300,Nova Russas,CE,Interior do Ceará,Crateús,30699,Pequeno Porte II,66.2,10438,65.0,21.0,1790,83.2,0
+2309409,Novo Oriente,CE,Interior do Ceará,Crateús,27545,Pequeno Porte II,65.3,9365,65.0,21.0,1775,83.2,0
+2309458,Ocara,CE,Interior do Ceará,Redenção-Acarape,24493,Pequeno Porte II,64.4,8328,65.0,21.0,1761,83.2,0
+2309508,Orós,CE,Interior do Ceará,Icó,19675,Pequeno Porte I,62.7,5902,65.0,21.0,1739,83.2,0
+2309607,Pacajus,CE,RM de Fortaleza (RMF),Fortaleza,70983,Médio Porte,88.7,27683,54.0,32.0,2473,69.1,1
+2309706,Pacatuba,CE,RM de Fortaleza (RMF),Fortaleza,81524,Médio Porte,89.8,31794,54.0,32.0,2521,69.1,1
+2309805,Pacoti,CE,Interior do Ceará,Redenção-Acarape,11186,Pequeno Porte I,58.3,3356,65.0,21.0,1701,83.2,0
+2309904,Pacujá,CE,Interior do Ceará,Sobral,6175,Pequeno Porte I,53.7,1852,65.0,21.0,1678,83.2,0
+2310001,Palhano,CE,Interior do Ceará,Russas - Limoeiro do Norte,9346,Pequeno Porte I,56.9,2804,65.0,21.0,1692,83.2,0
+2310100,Palmácia,CE,Interior do Ceará,Fortaleza,10242,Pequeno Porte I,57.6,3073,65.0,21.0,1697,83.2,0
+2310209,Paracuru,CE,Interior do Ceará,Fortaleza,38980,Pequeno Porte II,68.1,13253,65.0,21.0,1827,83.2,0
+2310258,Paraipaba,CE,RM de Fortaleza (RMF),Fortaleza,32216,Pequeno Porte II,82.6,10953,54.0,32.0,2296,69.1,1
+2310308,Parambu,CE,Interior do Ceará,Tauá,31445,Pequeno Porte II,66.4,10691,65.0,21.0,1793,83.2,0
+2310407,Paramoti,CE,Interior do Ceará,Canindé,10384,Pequeno Porte I,57.7,3115,65.0,21.0,1697,83.2,0
+2310506,Pedra Branca,CE,Interior do Ceará,Quixadá,40187,Pequeno Porte II,68.3,13664,65.0,21.0,1833,83.2,0
+2310605,Penaforte,CE,Interior do Ceará,Brejo Santo,8972,Pequeno Porte I,56.6,2692,65.0,21.0,1691,83.2,0
+2310704,Pentecoste,CE,Interior do Ceará,Itapagé,37813,Pequeno Porte II,67.8,12856,65.0,21.0,1822,83.2,0
+2310803,Pereiro,CE,Interior do Ceará,Russas - Limoeiro do Norte,15274,Pequeno Porte I,60.7,4582,65.0,21.0,1719,83.2,0
+2310852,Pindoretama,CE,RM de Fortaleza (RMF),Fortaleza,23391,Pequeno Porte II,80.1,7953,54.0,32.0,2256,69.1,1
+2310902,Piquet Carneiro,CE,RM de Sobral (RMS),Iguatu,16616,Pequeno Porte I,77.4,4985,54.0,32.0,2226,69.1,0
+2310951,Pires Ferreira,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,10606,Pequeno Porte I,57.9,3182,65.0,21.0,1698,83.2,0
+2311009,Poranga,CE,Interior do Ceará,Crateús,12065,Pequeno Porte I,58.9,3620,65.0,21.0,1705,83.2,0
+2311108,Porteiras,CE,Interior do Ceará,Brejo Santo,17050,Pequeno Porte I,61.6,5115,65.0,21.0,1728,83.2,0
+2311207,Potengi,CE,Interior do Ceará,Juazeiro do Norte,8833,Pequeno Porte I,56.4,2650,65.0,21.0,1690,83.2,0
+2311231,Potiretama,CE,Interior do Ceará,Russas - Limoeiro do Norte,5974,Pequeno Porte I,53.4,1792,65.0,21.0,1677,83.2,0
+2311264,Quiterianópolis,CE,Interior do Ceará,Crateús,20213,Pequeno Porte II,62.9,6872,65.0,21.0,1742,83.2,0
+2311306,Quixadá,CE,Interior do Ceará,Quixadá,84168,Médio Porte,73.5,38200,59.0,27.0,1980,78.0,1
+2311355,Quixelô,CE,Interior do Ceará,Iguatu,15910,Pequeno Porte I,61.0,4773,65.0,21.0,1722,83.2,0
+2311405,Quixeramobim,CE,Interior do Ceará,Quixadá,82177,Médio Porte,73.9,32049,59.0,27.0,2024,75.5,1
+2311504,Quixeré,CE,Interior do Ceará,Russas - Limoeiro do Norte,20874,Pequeno Porte II,63.2,7097,65.0,21.0,1745,83.2,0
+2311603,Redenção,CE,Interior do Ceará,Redenção-Acarape,27214,Pequeno Porte II,65.2,9253,65.0,21.0,1774,83.2,0
+2311702,Reriutaba,CE,RM de Sobral (RMS),Sobral,18606,Pequeno Porte I,78.3,5582,54.0,32.0,2235,69.1,0
+2311801,Russas,CE,Interior do Ceará,Russas - Limoeiro do Norte,72928,Médio Porte,73.0,28442,59.0,27.0,1981,75.5,1
+2311900,Saboeiro,CE,Interior do Ceará,Iguatu,13854,Pequeno Porte I,60.0,4156,65.0,21.0,1713,83.2,0
+2311959,Salitre,CE,Interior do Ceará,Juazeiro do Norte,16633,Pequeno Porte I,61.4,4990,65.0,21.0,1726,83.2,0
+2312205,Santa Quitéria,CE,RM de Sobral (RMS),Sobral,40183,Pequeno Porte II,84.3,13662,54.0,32.0,2333,69.1,0
+2312007,Santana do Acaraú,CE,RM de Sobral (RMS),Sobral,30628,Pequeno Porte II,82.2,10414,54.0,32.0,2289,69.1,0
+2312106,Santana do Cariri,CE,RM do Cariri (RMC),Juazeiro do Norte,16954,Pequeno Porte I,77.5,5086,54.0,32.0,2227,69.1,1
+2312304,São Benedito,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,47640,Pequeno Porte II,69.6,16198,65.0,21.0,1867,83.2,0
+2312403,São Gonçalo do Amarante,CE,RM de Fortaleza (RMF),Fortaleza,54143,Médio Porte,86.6,21116,54.0,32.0,2396,69.1,1
+2312502,São João do Jaguaribe,CE,Interior do Ceará,Russas - Limoeiro do Norte,5855,Pequeno Porte I,53.2,1756,65.0,21.0,1677,83.2,0
+2312601,São Luís do Curu,CE,Interior do Ceará,Fortaleza,10822,Pequeno Porte I,58.0,3247,65.0,21.0,1699,83.2,0
+2312700,Senador Pompeu,CE,RM de Sobral (RMS),Quixadá,24266,Pequeno Porte II,80.3,8250,54.0,32.0,2260,69.1,0
+2312809,Senador Sá,CE,Interior do Ceará,Sobral,7262,Pequeno Porte I,54.9,2179,65.0,21.0,1683,83.2,0
+2312908,Sobral,CE,RM de Fortaleza (RMF),Sobral,203023,Grande Porte,88.4,112000,56.0,30.0,2410,78.0,1
+2313005,Solonópole,CE,Interior do Ceará,Quixadá,18179,Pequeno Porte I,62.1,5454,65.0,21.0,1733,83.2,0
+2313104,Tabuleiro do Norte,CE,Interior do Ceará,Russas - Limoeiro do Norte,30652,Pequeno Porte II,66.2,10422,65.0,21.0,1789,83.2,0
+2313203,Tamboril,CE,Interior do Ceará,Crateús,24815,Pequeno Porte II,64.5,8437,65.0,21.0,1763,83.2,0
+2313252,Tarrafas,CE,Interior do Ceará,Juazeiro do Norte,7529,Pequeno Porte I,55.2,2259,65.0,21.0,1684,83.2,0
+2313302,Tauá,CE,Interior do Ceará,Tauá,61227,Médio Porte,71.6,23879,59.0,27.0,1928,75.5,1
+2313351,Tejuçuoca,CE,Interior do Ceará,Itapagé,17154,Pequeno Porte I,61.6,5146,65.0,21.0,1728,83.2,0
+2313401,Tianguá,CE,RM de Fortaleza (RMF),São Benedito - Ipu - Guaraciaba do Norte - Tianguá,81506,Médio Porte,89.8,31787,54.0,32.0,2520,69.1,1
+2313500,Trairi,CE,Interior do Ceará,Itapipoca,58415,Médio Porte,71.2,22782,59.0,27.0,1916,75.5,1
+2313559,Tururu,CE,Interior do Ceará,Itapipoca,15412,Pequeno Porte I,60.8,4624,65.0,21.0,1720,83.2,0
+2313609,Ubajara,CE,Interior do Ceará,São Benedito - Ipu - Guaraciaba do Norte - Tianguá,32767,Pequeno Porte II,66.7,11141,65.0,21.0,1799,83.2,0
+2313708,Umari,CE,Interior do Ceará,Icó,6871,Pequeno Porte I,54.5,2061,65.0,21.0,1681,83.2,0
+2313757,Umirim,CE,Interior do Ceará,Itapipoca,17470,Pequeno Porte I,61.8,5241,65.0,21.0,1729,83.2,0
+2313807,Uruburetama,CE,Interior do Ceará,Itapipoca,20189,Pequeno Porte II,62.9,6864,65.0,21.0,1742,83.2,0
+2313906,Uruoca,CE,RM de Sobral (RMS),Sobral,13746,Pequeno Porte I,75.9,4124,54.0,32.0,2212,69.1,0
+2313955,Varjota,CE,Interior do Ceará,Sobral,18105,Pequeno Porte I,62.1,5432,65.0,21.0,1732,83.2,0
+2314003,Várzea Alegre,CE,Interior do Ceará,Juazeiro do Norte,38984,Pequeno Porte II,68.1,13255,65.0,21.0,1827,83.2,0
+2314102,Viçosa do Ceará,CE,RM de Sobral (RMS),São Benedito - Ipu - Guaraciaba do Norte - Tianguá,59712,Médio Porte,87.4,23288,54.0,32.0,2421,69.1,1

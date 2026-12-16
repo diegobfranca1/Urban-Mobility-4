@@ -1,0 +1,17 @@
+zona,zona_pddu,macrozona,distrito,situacao,populacao,renda_media_rs,lat,lon,perfil_urbano,eixos_pddu_art72,score_pois_ref
+"Centro","ZCH / ZCS","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",5400,2950,-7.31120,-39.30420,"Comércio central, serviços, prefeitura, escolas e patrimônio histórico","VII, VIII, IX, X",18800
+"Cirolândia","ZR1 / ZR2","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",7400,1850,-7.30380,-39.31350,"Residencial adensado e comércio local — nó viário central","I, V, VI, VII",4400
+"Malvinas","ZR1 / ZEIS","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",8200,1480,-7.29750,-39.32200,"Bairro mais populoso da sede; expansão popular e acesso Missão Velha","I, II",2600
+"Buriti","ZR2 / Polo Saúde-Ensino","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",4500,2750,-7.30250,-39.31850,"Hospital Maternidade São Vicente (495 leitos no mun.) e UFCA Medicina","I, II",9600
+"Alto da Alegria","ZR2 / ZEU","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",4300,2350,-7.30550,-39.29500,"Residencial consolidado, escolas e conexão direta à CE-293","III",2700
+"Rosário","ZR2","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",3950,2150,-7.31700,-39.30650,"Bairro tradicional adensado ao sul do Centro (Rua Major Sampaio)","IX",2350
+"Alto do Rosário","ZR3","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",2850,1520,-7.31950,-39.31250,"Residencial de média densidade (setor sudoeste)","V",950
+"Nossa Senhora de Fátima","ZR2","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",3850,1980,-7.31250,-39.31150,"Residencial consolidado entre Centro e Cirolândia","V, VI",1950
+"Santo André","ZR3 / ZEU","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",3350,1580,-7.30650,-39.32100,"Expansão residencial oeste — destino de 3 corredores do Art. 72","V, VI, VII",1150
+"Santo Antônio","ZR2 / Saúde-CE060","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",4150,2420,-7.3180,-39.29950,"Hospital Santo Antônio, Monumento e acesso Av. Paulo Maurício / CE-060","IV, VIII",8400
+"Bela Vista / Jardim dos Ipês","ZR3 / ZI","Macrozona Urbana (MU)","Barbalha (Sede)","Urbana",2321,3100,-7.29500,-39.30750,"Expansão norte e faixa industrial (28,8% dos empregos formais RAIS)","I, II",4200
+"Av. Leão Sampaio / Lagoa / Mata dos Limas","ZEU / ZI / Alta Renda","Macrozona Urbana / Periurbana","Barbalha (Sede)","Rural/Periurbana",5450,6800,-7.28100,-39.31450,"Setor norte de maior renda (até R$ 13,2k/mês), indústrias, saúde e eixo Juazeiro/Crato","XII, XIII",6400
+"Zona Rural Sede (Santana / Bulandeira)","ZUD / MR","Macrozona Rural (MR)","Barbalha (Sede)","Rural",5941,1280,-7.33800,-39.27600,"Núcleo Santana, Bulandeira e agroindústrias leste/sul","Art. 45 / 63",1350
+"Distrito Arajara","ZUD / MUES / ZPA","Urbanização Sustentável (MUES)","Arajara","Rural (95,9%)",5579,1220,-7.33550,-39.40600,"Arajara Park, ecoturismo, escolas rurais e borda da FLONA Araripe","Art. 45 / 60",3600
+"Distrito Caldas","ZUD / MUES","Urbanização Sustentável (MUES)","Caldas","Rural (82,0%)",4686,1380,-7.37250,-39.34900,"Balneário do Caldas, turismo serrano e eixo CE-060 rumo a Jardim","Art. 45 / 57",3500
+"Distrito Estrela","ZUD / MR","Macrozona Urbana Distrital","Estrela","Urbana (81,1%)",3106,1560,-7.26950,-39.26800,"Núcleo urbano nordeste (CE-293 / Missão Velha) e eixo Aeroporto Juazeiro","XI (Art. 45)",2100
