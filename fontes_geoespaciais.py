@@ -1,5 +1,6 @@
 """
-GoIA / SAD-OD v1.0 — Fontes Geoespaciais, Zoneamento OSM/Voronoi, Divisão Modal por Cidade
+GoIA / SAD-OD v1.1 — Fontes Geoespaciais Oficiais (IBGE Censo 2022: Bairros N102 + Distritos N10
++ Setores Urbanos CD2022), Frota Real SENATRAN 2024, Perfil IBGE MUNIC, Divisão Modal por Cidade
 e Persistência de Projetos (.goia.json).
 
 Dependências leves (zero GDAL/Shapely): apenas numpy, pandas, scipy e requests.
@@ -7,9 +8,11 @@ Dependências leves (zero GDAL/Shapely): apenas numpy, pandas, scipy e requests.
 
 from __future__ import annotations
 
+import gzip
 import json
 import math
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -21,6 +24,7 @@ from scipy.spatial import Voronoi
 from ibge_api import (
     _extrair_aneis_geojson,
     _ponto_em_anel,
+    consultar_bairros_sidra_ibge,
     extrair_centroide_e_bbox_geojson,
     gerar_grade_zonas_ibge,
 )
@@ -37,22 +41,216 @@ OVERPASS_URLS = (
 # ==========================================
 
 def carregar_catalogo_ceara(dados_dir: Path = DADOS_DIR) -> pd.DataFrame:
-    """Carrega o catálogo oficial dos 184 municípios do Ceará (IBGE Censo 2022 + Frota/Perfil)."""
+    """
+    Carrega o catálogo oficial dos 184 municípios do Ceará:
+      - IBGE Censo 2022 (População Total, % Urbana real, Área km², Bairros N102 e Distritos N10)
+      - IBGE Pesquisa 22 / SENATRAN 2024 (Frota real: Total, Motos, Autos, Ônibus e Caminhões)
+      - IBGE MUNIC (Plano Diretor, PlanMob, Conselho, Fundo e Passe Livre PCD)
+    """
     path = dados_dir / "ceara_184_municipios.csv"
     df = pd.read_csv(path, encoding="utf-8", dtype={"cod_ibge": str})
     for col in [
         "pop_censo_2022",
         "pct_urbana_est",
+        "area_km2",
         "frota_est",
+        "frota_motos_2024",
+        "frota_autos_2024",
+        "frota_onibus_2024",
+        "frota_caminhoes_2024",
         "pct_motos_frota",
         "pct_autos_frota",
         "renda_media_rs",
         "obitos_moto_pct",
         "tem_tp_regular",
+        "qtd_bairros_ibge",
+        "qtd_distritos_ibge",
     ]:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+    for col_txt in [
+        "munic_plano_diretor",
+        "munic_planmob",
+        "munic_conselho_transp",
+        "munic_fundo_transp",
+        "munic_passe_livre_pcd",
+        "tipo_base_zonas",
+    ]:
+        if col_txt in df.columns:
+            df[col_txt] = df[col_txt].fillna("Sem informação").astype(str)
     return df
+
+
+# ==========================================
+# 1B. BASE OFICIAL DE BAIRROS, DISTRITOS E MANCHAS URBANAS — IBGE CENSO 2022
+# ==========================================
+
+@lru_cache(maxsize=2)
+def _carregar_zonas_ibge_ceara_raw(gz_path_str: str) -> Dict[str, Any]:
+    with gzip.open(gz_path_str, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def carregar_base_zonas_ibge_ceara(dados_dir: Path = DADOS_DIR) -> Dict[str, Any]:
+    """Carrega a malha compactada oficial do IBGE Censo 2022 (184 municípios do Ceará, ~279 KB)."""
+    gz_path = dados_dir / "ceara_zonas_ibge_2022.json.gz"
+    if not gz_path.exists():
+        return {}
+    return _carregar_zonas_ibge_ceara_raw(str(gz_path.resolve()))
+
+
+def _montar_geojson_ibge(poligonos_raw: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    features: List[Dict[str, Any]] = []
+    for p in poligonos_raw or []:
+        coords = p.get("coords")
+        if not coords or len(coords) < 4:
+            continue
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "camada": p.get("camada", "bairro_ibge_2022"),
+                    "zona": p.get("zona", ""),
+                    "populacao": int(p.get("populacao", 0)),
+                },
+                "geometry": {"type": "Polygon", "coordinates": [coords]},
+            }
+        )
+    if not features:
+        return None
+    return {"type": "FeatureCollection", "features": features}
+
+
+def carregar_zoneamento_oficial_ibge(
+    cod_ibge: str,
+    renda_media_mun: float = 2000.0,
+    incluir_rurais: bool = True,
+    max_zonas: int = 45,
+    geojson_municipio: Optional[Dict[str, Any]] = None,
+    dados_dir: Path = DADOS_DIR,
+) -> Dict[str, Any]:
+    """
+    Carrega o zoneamento oficial IBGE Censo 2022 (zero dependência de Overpass OSM):
+      - Camada 1 (101 municípios do CE com bairros formalizados): Bairros oficiais N102 com
+        população censitária exata e polígonos oficiais do IBGE + Distritos oficiais N10.
+      - Camada 2 (83 municípios menores do CE): Manchas urbanas reais dos Setores Censitários
+        CD2022 + Distritos oficiais N10 com população censitária exata.
+    """
+    cod7 = str(cod_ibge).strip()
+    base = carregar_base_zonas_ibge_ceara(dados_dir=dados_dir)
+    entry = base.get(cod7)
+
+    if not entry:
+        return {
+            "ok": False,
+            "df_zonas": pd.DataFrame(),
+            "geojson": geojson_municipio,
+            "tipo_base": "indisponivel",
+            "msg": f"Município {cod7} não encontrado na malha pré-processada do Ceará.",
+        }
+
+    zonas_raw = list(entry.get("zonas") or [])
+    poligonos_raw = list(entry.get("poligonos") or [])
+    tipo_base = str(entry.get("tipo_base", "bairros_ibge_2022"))
+    qtd_bairros = int(entry.get("qtd_bairros_ibge", 0))
+    qtd_dists = int(entry.get("qtd_distritos_ibge", 0))
+
+    if not incluir_rurais:
+        urbanas = [z for z in zonas_raw if str(z.get("situacao", "")).lower() == "urbana"]
+        if len(urbanas) >= 3:
+            zonas_raw = urbanas
+
+    # Se exceder max_zonas (ex.: cidades muito grandes com >45 bairros), preserva os maiores bairros
+    if len(zonas_raw) > max_zonas:
+        mantidas = zonas_raw[: max_zonas - 1]
+        resto = zonas_raw[max_zonas - 1 :]
+        pop_resto = sum(int(r.get("populacao", 0)) for r in resto)
+        lat_r = float(np.mean([float(r["lat"]) for r in resto]))
+        lon_r = float(np.mean([float(r["lon"]) for r in resto]))
+        mantidas.append(
+            {
+                "zona": f"ZT-{max_zonas:02d} Demais Setores/Bairros ({len(resto)})",
+                "distrito": str(entry.get("municipio", "")),
+                "situacao": "Urbana/Distrital",
+                "populacao": max(100, pop_resto),
+                "lat": round(lat_r, 5),
+                "lon": round(lon_r, 5),
+                "origem": "IBGE CD2022 (agregado)",
+            }
+        )
+        zonas_raw = mantidas
+
+    # Estima gradiente espacial de renda e score inicial de POIs com base na centralidade urbana
+    urbanas_pts = [z for z in zonas_raw if str(z.get("situacao", "")).lower() == "urbana"]
+    base_c = urbanas_pts if len(urbanas_pts) >= 2 else zonas_raw
+    c_lat = float(np.median([float(z["lat"]) for z in base_c]))
+    c_lon = float(np.median([float(z["lon"]) for z in base_c]))
+    pop_total = max(1, sum(int(z.get("populacao", 0)) for z in zonas_raw))
+
+    linhas: List[Dict[str, Any]] = []
+    for idx, z in enumerate(zonas_raw, start=1):
+        nome_z = str(z["zona"])
+        eh_centro = "centro" in nome_z.lower() or idx == 1
+        eh_urb = str(z.get("situacao", "")).lower() == "urbana"
+        lat_f, lon_f = float(z["lat"]), float(z["lon"])
+        dist_c = math.hypot((lat_f - c_lat) * 111.32, (lon_f - c_lon) * 110.0)
+        pop_z = max(50, int(z.get("populacao", 0)))
+
+        fator_renda = 1.32 if eh_centro else (1.06 if (eh_urb and dist_c < 2.2) else (0.94 if eh_urb else 0.72))
+        peso_centralidade = 3.2 if eh_centro else (1.45 if (eh_urb and dist_c < 2.0) else (0.95 if eh_urb else 0.45))
+        score_poi = round((pop_z * 0.28 + 380.0 * (pop_total / 50000.0)) * peso_centralidade, 0)
+
+        linhas.append(
+            {
+                "zona": nome_z,
+                "distrito": str(z.get("distrito", entry.get("municipio", ""))),
+                "situacao": str(z.get("situacao", "Urbana")),
+                "populacao": pop_z,
+                "lat": round(lat_f, 5),
+                "lon": round(lon_f, 5),
+                "renda_media_rs": round(max(1100.0, renda_media_mun * fator_renda), 0),
+                "score_pois_ref": score_poi,
+                "origem": str(z.get("origem", "IBGE Censo 2022")),
+            }
+        )
+
+    df_z = pd.DataFrame(linhas)[
+        ["zona", "distrito", "situacao", "populacao", "lat", "lon", "renda_media_rs", "score_pois_ref", "origem"]
+    ]
+
+    # GeoJSON oficial IBGE Censo 2022 (bairros oficiais ou distritos + Voronoi urbano)
+    zonas_set = set(df_z["zona"].tolist())
+    polys_filtrados = [
+        p for p in poligonos_raw
+        if p.get("camada") == "distrito_ibge_2022" or p.get("zona") in zonas_set
+    ]
+    geo_ibge = _montar_geojson_ibge(polys_filtrados)
+    if tipo_base == "setores_distritos_ibge_2022":
+        # Enriquecer polígonos oficiais de distritos com células Voronoi dos clusters urbanos da sede
+        geo_vor = gerar_poligonos_voronoi_ibge(df_z, geo_ibge or geojson_municipio)
+        if geo_vor and geo_vor.get("features"):
+            geo_ibge = geo_vor
+
+    if tipo_base == "bairros_ibge_2022":
+        msg = (
+            f"Base oficial IBGE Censo 2022 carregada: {len(df_z)} zonas "
+            f"({qtd_bairros} bairros oficiais N102 + distritos N10), "
+            f"população censitária exata de {pop_total:,} hab. e polígonos oficiais IBGE."
+        ).replace(",", ".")
+    else:
+        msg = (
+            f"Base oficial IBGE Censo 2022 carregada: {len(df_z)} zonas "
+            f"(manchas urbanas dos Setores Censitários CD2022 + {qtd_dists} distritos oficiais N10), "
+            f"população censitária exata de {pop_total:,} hab."
+        ).replace(",", ".")
+
+    return {
+        "ok": True,
+        "df_zonas": df_z,
+        "geojson": geo_ibge or geojson_municipio,
+        "tipo_base": tipo_base,
+        "msg": msg,
+    }
 
 
 # ==========================================

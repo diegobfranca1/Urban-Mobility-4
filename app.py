@@ -1,12 +1,13 @@
 ﻿"""
-GoIA / SAD-OD + PlanMob v1.0 — Plataforma Multi-Cidade de Mobilidade Urbana
+GoIA / SAD-OD + PlanMob v1.1 — Plataforma Multi-Cidade de Mobilidade Urbana
 Identidade Visual Oficial GoIA: Deep Navy (#091D42) & Gold/Orange (#F09510)
 
 Esteira Completa (6 Abas Principais + 2 Abas Técnicas Ocultas por Padrão):
-  1. Base & Zoneamento: Catálogo 184 municípios do Ceará (IBGE Censo 2022 + Frota SENATRAN),
-     busca automática de bairros reais no OpenStreetMap, polígonos Voronoi recortados pelo IBGE,
-     upload de Planos Anteriores (PDF/DOCX), Corredores de Linha de Base e APIs Google (Places + Routes).
-  2. Mapa de Fluxos: Plotly 6 MapLibre (Scattermap) com polígonos ZT/IBGE e seletor Geral + 4 Modos.
+  1. Base & Zoneamento: Base oficial IBGE Censo 2022 dos 184 municípios do Ceará (Bairros N102
+     + Polígonos oficiais + Distritos N10 + Setores Urbanos CD2022), Frota real SENATRAN 2024
+     (IBGE Pesquisa 22), Perfil Institucional IBGE MUNIC (Pesquisa 1), busca rápida de planos
+     municipais, upload opcional de PDDU/PlanMob e APIs Google (Places + Routes).
+  2. Mapa de Fluxos: Plotly 6 MapLibre (Scattermap) com polígonos oficiais IBGE e Geral + 4 Modos.
   3. Decomposição & Modal: Base IBGE vs. Polos POIs + Divisão Modal calculada por cidade + Curva por distância.
   4. Matriz O/D & Exportação: Geral + Auto + Moto + TP + Ativo, Heatmap, Top Corredores e Validação PDDU.
   5. Plano de Mobilidade (5 Sub-módulos): Diagnóstico, Prognóstico 5/10/20a, Proposições (8 Eixos),
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import json
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote_plus
 
 import numpy as np
 import pandas as pd
@@ -27,12 +29,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from fontes_geoespaciais import (
-    buscar_bairros_osm,
     carregar_catalogo_ceara,
     carregar_projeto_goia,
+    carregar_zoneamento_oficial_ibge,
     estimar_divisao_modal_cidade,
     gerar_poligonos_voronoi_ibge,
-    montar_zonas_a_partir_osm_e_ibge,
     serializar_projeto_goia,
 )
 from gerador_planmob import (
@@ -53,10 +54,10 @@ from google_apis import (
     resolver_api_key,
 )
 from ibge_api import (
+    consultar_frota_senatran_ibge,
+    consultar_munic_ibge,
     consultar_municipio_ibge,
-    extrair_centroide_e_bbox_geojson,
     extrair_texto_plano_setorial,
-    gerar_grade_zonas_ibge,
 )
 from modelo_sad_od import (
     CIRCUIDADE_REF,
@@ -112,7 +113,7 @@ DESTAQUES_CE_CODS = [
 # CONFIGURAÇÃO DA PÁGINA E CSS GOIA
 # ==========================================
 st.set_page_config(
-    page_title="GoIA | SAD-OD & PlanMob v1.0 — Ceará",
+    page_title="GoIA | SAD-OD & PlanMob v1.1 — Ceará",
     page_icon="🧭",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -230,6 +231,11 @@ def get_proj(cod_ibge: str) -> Dict[str, Any]:
             "df_zonas_custom": None,
             "geojson_zonas": None,
             "osm_msg": "",
+            "tipo_base_zonas": "",
+            "incluir_rurais": True,
+            "max_zonas_ibge": 45,
+            "frota_live": None,
+            "munic_live": None,
             "matriz_routes_dist": None,
             "score_pois_google": None,
             "planos_docs": [],
@@ -273,7 +279,7 @@ def build_mapa_fluxos_universal(
             gtype = geom.get("type")
             coords = geom.get("coordinates") or []
             aneis = coords if gtype == "Polygon" else [r for p in coords for r in p]
-            is_zt = props.get("camada") == "zt_voronoi"
+            is_zt = props.get("camada") in ("zt_voronoi", "bairro_ibge_2022")
             tgt_lat, tgt_lon = (zt_lats, zt_lons) if is_zt else (lim_lats, lim_lons)
             for anel in aneis:
                 for pt in anel:
@@ -290,7 +296,7 @@ def build_mapa_fluxos_universal(
                     mode="lines",
                     line=dict(width=2.0, color="rgba(9, 29, 66, 0.72)"),
                     hoverinfo="skip",
-                    name="Limite Municipal (IBGE)",
+                    name="Limites Distritais / Municipal (IBGE)",
                 )
             )
         if zt_lats:
@@ -299,9 +305,9 @@ def build_mapa_fluxos_universal(
                     lat=zt_lats,
                     lon=zt_lons,
                     mode="lines",
-                    line=dict(width=1.1, color="rgba(14, 124, 123, 0.55)"),
+                    line=dict(width=1.25, color="rgba(14, 124, 123, 0.62)"),
                     hoverinfo="skip",
-                    name="Polígonos ZTs (Voronoi)",
+                    name="Polígonos Bairros / ZTs (IBGE)",
                 )
             )
 
@@ -457,7 +463,7 @@ with st.sidebar:
                 Go<span style="color: {GOIA_GOLD};">IA</span>
             </div>
             <div style="font-size: 0.74rem; color: #C7D4EA; letter-spacing: 0.05em;">
-                SAD-OD &amp; PLANMOB v1.0 • CEARÁ (184 MUN.)
+                SAD-OD &amp; PLANMOB v1.1 • CEARÁ (184 MUN.)
             </div>
         </div>
         """,
@@ -526,17 +532,34 @@ with st.sidebar:
         barb_usar_renda = st.checkbox("Elasticidade de Renda (IPECE)", value=True)
         barb_usar_cache_google = st.checkbox("Usar 1.806 Rotas Google em Cache", value=True)
     else:
+        # Carrega automaticamente a base oficial IBGE Censo 2022 na primeira seleção do município
+        if proj_at["df_zonas_custom"] is None:
+            res_auto = carregar_zoneamento_oficial_ibge(
+                cod_ibge=cod_ibge_at,
+                renda_media_mun=float(row_ce["renda_media_rs"]),
+                incluir_rurais=bool(proj_at.get("incluir_rurais", True)),
+                max_zonas=int(proj_at.get("max_zonas_ibge", 45)),
+            )
+            if res_auto["ok"]:
+                proj_at["df_zonas_custom"] = res_auto["df_zonas"]
+                proj_at["geojson_zonas"] = res_auto["geojson"]
+                proj_at["osm_msg"] = res_auto["msg"]
+                proj_at["tipo_base_zonas"] = res_auto["tipo_base"]
+
         if proj_at["df_zonas_custom"] is not None:
             dz_p = proj_at["df_zonas_custom"]
-            st.success(f"Base ativa: **{len(dz_p)} zonas** ({'OSM + IBGE' if proj_at['osm_msg'] else 'Customizada'})")
+            rot_base = (
+                "IBGE Bairros CD2022"
+                if proj_at.get("tipo_base_zonas") == "bairros_ibge_2022"
+                else ("IBGE Setores + Distritos" if proj_at.get("tipo_base_zonas") == "setores_distritos_ibge_2022" else "Customizada")
+            )
+            st.success(f"Base ativa: **{len(dz_p)} zonas** ({rot_base})")
             if "distrito" in dz_p.columns:
                 d_opts = sorted(dz_p["distrito"].dropna().astype(str).unique().tolist())
                 if len(d_opts) > 1:
                     filtro_distrito_gen = st.multiselect("Filtrar Distrito / Setor", options=d_opts, default=[], placeholder="Todos")
-        elif cod_ibge_at == "2307304":
-            st.info("Template piloto ativo (8 bairros). Você pode ampliar via **IBGE + OpenStreetMap** na Aba 1.")
         else:
-            st.info("Clique em **🌐 Coletar IBGE + Bairros OSM** na Aba 1 para montar o zoneamento real desta cidade.")
+            st.info("Use a **Aba 1** para atualizar os dados oficiais do IBGE ou subir um CSV de zonas.")
 
     st.markdown("---")
     st.subheader("⚙️ Calibração Gravitacional")
@@ -576,11 +599,77 @@ with st.sidebar:
 # ==========================================
 # FUNÇÃO CENTRAL: MONTA O CONTEXTO DA CIDADE ATIVA (`ctx`)
 # ==========================================
+def _obter_frota_e_munic_ativos() -> Dict[str, Any]:
+    """Resolve Frota Real SENATRAN 2024 e Perfil Institucional IBGE MUNIC (prioriza consulta ao vivo, fallback catálogo oficial)."""
+    fl = proj_at.get("frota_live")
+    if fl and fl.get("ok"):
+        fr_tot = int(fl["frota_total"])
+        fr_motos = int(fl["motos"])
+        fr_autos = int(fl["autos"])
+        fr_onibus = int(fl["onibus"])
+        fr_cam = int(fl["caminhoes"])
+        pct_m = float(fl["pct_motos"])
+        pct_a = float(fl["pct_autos"])
+        fonte_f = str(fl.get("fonte", "IBGE Pesquisa 22 / SENATRAN (2024)"))
+    else:
+        fr_tot = int(row_ce["frota_est"])
+        fr_motos = int(row_ce["frota_motos_2024"]) if "frota_motos_2024" in row_ce.index else int(round(fr_tot * float(row_ce["pct_motos_frota"]) / 100.0))
+        fr_autos = int(row_ce["frota_autos_2024"]) if "frota_autos_2024" in row_ce.index else int(round(fr_tot * float(row_ce["pct_autos_frota"]) / 100.0))
+        fr_onibus = int(row_ce["frota_onibus_2024"]) if "frota_onibus_2024" in row_ce.index else 0
+        fr_cam = int(row_ce["frota_caminhoes_2024"]) if "frota_caminhoes_2024" in row_ce.index else 0
+        pct_m = float(row_ce["pct_motos_frota"])
+        pct_a = float(row_ce["pct_autos_frota"])
+        fonte_f = "IBGE Pesquisa 22 / SENATRAN (2024)"
+
+    # Ajuste manual opcional (se ativado pelo consultor no expander avançado)
+    if proj_at.get("frota_override"):
+        fr_tot = int(proj_at["frota_override"])
+        fonte_f = "Ajuste Manual do Consultor"
+    if proj_at.get("motos_override"):
+        pct_m = float(proj_at["motos_override"])
+        fr_motos = int(round(fr_tot * pct_m / 100.0))
+
+    ml = proj_at.get("munic_live")
+    if ml and ml.get("ok"):
+        munic = {
+            "plano_diretor": ml.get("plano_diretor", "Sem informação"),
+            "planmob": ml.get("planmob", "Sem informação"),
+            "conselho_transp": ml.get("conselho_transp", "Sem informação"),
+            "fundo_transp": ml.get("fundo_transp", "Sem informação"),
+            "passe_livre_pcd": ml.get("passe_livre_pcd", "Sem informação"),
+            "fonte": ml.get("fonte", "IBGE MUNIC (ao vivo)"),
+        }
+    else:
+        munic = {
+            "plano_diretor": str(row_ce["munic_plano_diretor"]) if "munic_plano_diretor" in row_ce.index else "Sem informação",
+            "planmob": str(row_ce["munic_planmob"]) if "munic_planmob" in row_ce.index else "Sem informação",
+            "conselho_transp": str(row_ce["munic_conselho_transp"]) if "munic_conselho_transp" in row_ce.index else "Sem informação",
+            "fundo_transp": str(row_ce["munic_fundo_transp"]) if "munic_fundo_transp" in row_ce.index else "Sem informação",
+            "passe_livre_pcd": str(row_ce["munic_passe_livre_pcd"]) if "munic_passe_livre_pcd" in row_ce.index else "Sem informação",
+            "fonte": "IBGE MUNIC (Pesquisa 1 — 2020/2021/2023)",
+        }
+
+    return {
+        "frota_total": fr_tot,
+        "motos": fr_motos,
+        "autos": fr_autos,
+        "onibus": fr_onibus,
+        "caminhoes": fr_cam,
+        "pct_motos": pct_m,
+        "pct_autos": pct_a,
+        "fonte_frota": fonte_f,
+        "munic": munic,
+    }
+
+
 def construir_contexto_cidade() -> Dict[str, Any]:
     pop_ibge = int(row_ce["pop_censo_2022"])
-    frota_base = int(proj_at["frota_override"] or row_ce["frota_est"])
-    pct_motos_base = float(proj_at["motos_override"] or row_ce["pct_motos_frota"])
-    pct_autos_base = float(row_ce["pct_autos_frota"])
+    area_ibge = float(row_ce["area_km2"]) if "area_km2" in row_ce.index and float(row_ce["area_km2"]) > 0 else 320.0
+    fm_info = _obter_frota_e_munic_ativos()
+    frota_base = fm_info["frota_total"]
+    pct_motos_base = fm_info["pct_motos"]
+    pct_autos_base = fm_info["pct_autos"]
+    munic_info = fm_info["munic"]
     renda_mun = float(row_ce["renda_media_rs"])
     tem_tp = bool(int(row_ce["tem_tp_regular"]) == 1)
 
@@ -594,9 +683,16 @@ def construir_contexto_cidade() -> Dict[str, Any]:
         tem_tp_regular=tem_tp,
     )
 
+    resumo_munic = (
+        f"IBGE MUNIC: Plano Diretor={munic_info['plano_diretor']}; "
+        f"PlanMob/Transporte={munic_info['planmob']}; "
+        f"Conselho de Transporte={munic_info['conselho_transp']}; "
+        f"Fundo de Transporte={munic_info['fundo_transp']}; "
+        f"Passe Livre PCD={munic_info['passe_livre_pcd']}."
+    )
     docs = proj_at["planos_docs"]
     temas_set = sorted({t for d in docs for t in d.get("temas_detectados", [])})
-    trechos_set = [proj_at["diretrizes_txt"].strip()] + [
+    trechos_set = [resumo_munic, proj_at["diretrizes_txt"].strip()] + [
         f"[{d['arquivo']}]: {d['trecho_resumo'][:450]}" for d in docs if d.get("trecho_resumo")
     ]
     resumo_set = " | ".join([x for x in trechos_set if x])
@@ -748,22 +844,30 @@ def construir_contexto_cidade() -> Dict[str, Any]:
             "extras": {"tipo": "barbalha", "df_art72": avaliar_corredores_pddu_barbalha(res_b["df_pares"])},
         }
 
-    # 3. DEMAIS MUNICÍPIOS DO CEARÁ (Juazeiro template ou qualquer dos 184 via IBGE + OSM + Voronoi)
+    # 3. DEMAIS MUNICÍPIOS DO CEARÁ (Base Oficial IBGE Censo 2022 + Polígonos Oficiais)
     df_z_use = proj_at["df_zonas_custom"]
-    if df_z_use is None and cod_ibge_at == "2307304":
-        df_z_use = carregar_template_juazeiro_do_norte()
-        df_z_use["distrito"] = "Juazeiro do Norte"
-        df_z_use["situacao"] = "Urbana"
-        df_z_use["renda_media_rs"] = renda_mun
+    if df_z_use is None:
+        res_auto = carregar_zoneamento_oficial_ibge(
+            cod_ibge=cod_ibge_at,
+            renda_media_mun=renda_mun,
+            incluir_rurais=bool(proj_at.get("incluir_rurais", True)),
+            max_zonas=int(proj_at.get("max_zonas_ibge", 45)),
+        )
+        if res_auto["ok"]:
+            df_z_use = res_auto["df_zonas"]
+            proj_at["df_zonas_custom"] = df_z_use
+            proj_at["geojson_zonas"] = res_auto["geojson"]
+            proj_at["osm_msg"] = res_auto["msg"]
+            proj_at["tipo_base_zonas"] = res_auto["tipo_base"]
 
     if df_z_use is None or len(df_z_use) < 2:
-        # Cidade do Ceará ainda não coletada on-line: retorna contexto leve para abrir direto na Aba 1
         perfil_vazio = PerfilMunicipioPlanMob(
             municipio=str(row_ce["municipio"]),
             uf="CE",
             regiao_metropolitana=str(row_ce["regiao_metropolitana"]),
             ano_base=2026,
             populacao_base=pop_ibge,
+            area_km2=area_ibge,
             frota_total=frota_base,
             pct_motos_frota=pct_motos_base,
             pct_autos_frota=pct_autos_base,
@@ -772,17 +876,19 @@ def construir_contexto_cidade() -> Dict[str, Any]:
             share_moto=modal_calc["moto_pct"],
             share_auto=modal_calc["auto_pct"],
             share_tp=modal_calc["tp_pct"],
+            planos_setoriais_resumo=resumo_set,
         )
         return {
             "pronta": False,
             "cod_ibge": cod_ibge_at,
             "cidade_nome": str(row_ce["municipio"]),
             "uf": "CE",
-            "badge": f"{row_ce['municipio']}/CE • Aguardando Coleta Base (IBGE + OSM)",
-            "subtitulo": f"Censo 2022: {fmt_int(pop_ibge)} hab. • {row_ce['regiao_metropolitana']} • Frota est.: {fmt_int(frota_base)} veíc.",
+            "badge": f"{row_ce['municipio']}/CE • Aguardando Base Territorial IBGE",
+            "subtitulo": f"Censo 2022: {fmt_int(pop_ibge)} hab. • {row_ce['regiao_metropolitana']} • Frota SENATRAN 2024: {fmt_int(frota_base)} veíc.",
             "modal_calc": modal_calc,
             "perfil_planmob": perfil_vazio,
             "renda_media_mun": renda_mun,
+            "fm_info": fm_info,
             "extras": {"tipo": "pendente"},
         }
 
@@ -834,7 +940,7 @@ def construir_contexto_cidade() -> Dict[str, Any]:
         regiao_metropolitana=str(row_ce["regiao_metropolitana"]),
         ano_base=2026,
         populacao_base=pop_ibge,
-        area_km2=320.0,
+        area_km2=area_ibge,
         frota_total=frota_base,
         pct_motos_frota=pct_motos_base,
         pct_autos_frota=pct_autos_base,
@@ -843,17 +949,29 @@ def construir_contexto_cidade() -> Dict[str, Any]:
         share_moto=modal_calc["moto_pct"],
         share_auto=modal_calc["auto_pct"],
         share_tp=modal_calc["tp_pct"],
+        notas_legais=(
+            f"PNMU (Lei 12.587/2012) • IBGE MUNIC: Plano Diretor ({munic_info['plano_diretor']}), "
+            f"PlanMob ({munic_info['planmob']}), Conselho de Transporte ({munic_info['conselho_transp']})."
+        ),
         planos_setoriais_resumo=resumo_set,
-        temas_setoriais=", ".join(temas_set),
+        temas_setoriais=", ".join(temas_set) if temas_set else f"IBGE MUNIC (PD: {munic_info['plano_diretor']} | PlanMob: {munic_info['planmob']})",
     )
-    fonte_tag = "IBGE + OSM + Google APIs Reais" if dist_nc is not None else "IBGE + Bairros OSM + Voronoi"
+    base_lbl = (
+        "IBGE Censo 2022 (Bairros Oficiais)"
+        if proj_at.get("tipo_base_zonas") == "bairros_ibge_2022"
+        else "IBGE Censo 2022 (Setores + Distritos)"
+    )
+    fonte_tag = f"{base_lbl} + Google APIs Reais" if dist_nc is not None else f"{base_lbl} + SENATRAN 2024"
     return {
         "pronta": True,
         "cod_ibge": cod_ibge_at,
         "cidade_nome": str(row_ce["municipio"]),
         "uf": "CE",
         "badge": f"{row_ce['municipio']}/CE • {fonte_tag}",
-        "subtitulo": f"Censo 2022: {fmt_int(pop_ibge)} hab. • {len(dz)} zonas • {row_ce['regiao_metropolitana']}",
+        "subtitulo": (
+            f"Censo 2022: {fmt_int(pop_ibge)} hab. ({fmt_dec(float(row_ce['pct_urbana_est']), 1)}% urb.) • "
+            f"{len(dz)} zonas • Área {fmt_dec(area_ibge, 1)} km² • {row_ce['regiao_metropolitana']}"
+        ),
         "df_zonas": dz,
         "matriz_od": res_nc["matriz_od"],
         "matriz_dist": res_nc["matriz_impedancia"],
@@ -863,6 +981,7 @@ def construir_contexto_cidade() -> Dict[str, Any]:
         "geojson": geo_nc,
         "perfil_planmob": perfil,
         "renda_media_mun": renda_mun,
+        "fm_info": fm_info,
         "extras": {"tipo": "generica"},
     }
 
@@ -870,6 +989,7 @@ def construir_contexto_cidade() -> Dict[str, Any]:
 ctx = construir_contexto_cidade()
 perfil_at: PerfilMunicipioPlanMob = ctx["perfil_planmob"]
 modal_calc_at: Dict[str, Any] = ctx["modal_calc"]
+fm_info_at: Dict[str, Any] = ctx.get("fm_info") or _obter_frota_e_munic_ativos()
 
 # Botão de Salvar Projeto na sidebar (disponível sempre que a cidade estiver pronta)
 if ctx["pronta"]:
@@ -940,9 +1060,9 @@ if ctx["pronta"]:
 else:
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("População IBGE 2022", fmt_int(perfil_at.populacao_base))
-    k2.metric("Frota Est. (SENATRAN)", fmt_int(perfil_at.frota_total), delta=f"{perfil_at.pct_motos_frota:.0f}% motos")
+    k2.metric("Frota Real (SENATRAN 2024)", fmt_int(perfil_at.frota_total), delta=f"{perfil_at.pct_motos_frota:.1f}% motos")
     k3.metric("Divisão Modal Prevista", f"Ativo {modal_calc_at['ativo_pct']:.0f}% | Moto {modal_calc_at['moto_pct']:.0f}%")
-    k4.metric("Status do Zoneamento", "Aguardando Coleta IBGE + OSM")
+    k4.metric("Status do Zoneamento", "Aguardando Base Territorial IBGE")
 
 st.markdown("")
 
@@ -971,45 +1091,67 @@ tab_base, tab_mapa, tab_decomp, tab_matriz, tab_planmob, tab_metodo = abas[:6]
 with tab_base:
     st.subheader(f"1. Coleta, Zoneamento e Linha de Base — {ctx['cidade_nome']}/{ctx['uf']}")
 
-    # Bloco A: Coleta Automática IBGE + Bairros Reais OpenStreetMap + Polígonos Voronoi (Custo R$ 0)
-    st.markdown("#### A. Coleta Automática On-line (IBGE Censo 2022 + Bairros OpenStreetMap + Polígonos Voronoi — Custo R$ 0)")
-    cb1, cb2, cb3 = st.columns([1.4, 1.0, 1.4])
+    # Bloco A: Base Territorial Oficial IBGE Censo 2022 + Atualização On-line (Custo R$ 0)
+    st.markdown("#### A. Base Territorial Oficial (IBGE Censo 2022: Bairros N102, Distritos N10 & Setores Urbanos — Custo R$ 0)")
+    cb1, cb2, cb3 = st.columns([1.15, 1.15, 1.5])
     with cb1:
-        max_b_osm = st.slider("Limite de bairros/localidades (OSM)", 8, 35, 18, 1)
+        incluir_rur_ui = st.checkbox(
+            "Incluir distritos / zona rural",
+            value=bool(proj_at.get("incluir_rurais", True)),
+            key=f"chk_rur_{cod_ibge_at}",
+            help="Mantém os distritos rurais oficiais IBGE N10 para fechar exatamente na população total do Censo 2022.",
+        )
     with cb2:
-        n_fb_zonas = st.slider("Zonas fallback (se OSM escasso)", 6, 20, 10, 1)
+        max_z_ui = st.slider(
+            "Limite máximo de zonas",
+            10,
+            60,
+            int(proj_at.get("max_zonas_ibge", 45)),
+            5,
+            key=f"sld_maxz_{cod_ibge_at}",
+        )
     with cb3:
-        st.markdown("<div style='height:27px;'></div>", unsafe_allow_html=True)
-        if st.button(f"🌐 Coletar IBGE + Bairros OSM ({ctx['cidade_nome']})", type="primary", use_container_width=True):
-            with st.spinner(f"Consultando IBGE (Censo 2022 + Polígono) e OpenStreetMap (bairros reais) para {ctx['cidade_nome']}..."):
+        if st.button(
+            f"🔄 Atualizar On-line (IBGE + SENATRAN + MUNIC — {ctx['cidade_nome']})",
+            type="primary",
+            use_container_width=True,
+            key=f"btn_sync_ibge_{cod_ibge_at}",
+        ):
+            with st.spinner(f"Consultando APIs oficiais IBGE (Censo 2022, Frota SENATRAN 2024 e MUNIC) para {ctx['cidade_nome']}..."):
+                proj_at["incluir_rurais"] = incluir_rur_ui
+                proj_at["max_zonas_ibge"] = max_z_ui
                 d_ibge = consultar_municipio_ibge(cod_ibge_at)
                 proj_at["dados_ibge"] = d_ibge
-                geo_mun = d_ibge.get("geojson_distritos")
-                bbox_m = extrair_centroide_e_bbox_geojson(geo_mun)
-                df_osm_res = pd.DataFrame()
-                if bbox_m:
-                    res_osm = buscar_bairros_osm(bbox_m, geojson_municipio=geo_mun, max_bairros=max_b_osm)
-                    df_osm_res = res_osm["bairros"]
-                    proj_at["osm_msg"] = res_osm["msg"]
-                else:
-                    proj_at["osm_msg"] = "Malha IBGE indisponível; aplicada grade espacial."
-                df_z_ger = montar_zonas_a_partir_osm_e_ibge(
-                    d_ibge, df_osm_res, renda_media_mun=float(row_ce["renda_media_rs"]), n_fallback=n_fb_zonas
+                fl_live = consultar_frota_senatran_ibge(cod_ibge_at)
+                if fl_live.get("ok"):
+                    proj_at["frota_live"] = fl_live
+                ml_live = consultar_munic_ibge(cod_ibge_at)
+                if ml_live.get("ok"):
+                    proj_at["munic_live"] = ml_live
+                res_z = carregar_zoneamento_oficial_ibge(
+                    cod_ibge=cod_ibge_at,
+                    renda_media_mun=float(row_ce["renda_media_rs"]),
+                    incluir_rurais=incluir_rur_ui,
+                    max_zonas=max_z_ui,
+                    geojson_municipio=d_ibge.get("geojson_distritos"),
                 )
-                proj_at["df_zonas_custom"] = df_z_ger
-                proj_at["geojson_zonas"] = gerar_poligonos_voronoi_ibge(df_z_ger, geo_mun)
-                proj_at["matriz_routes_dist"] = None
-                proj_at["score_pois_google"] = None
-                st.success(f"Zoneamento gerado com **{len(df_z_ger)} zonas**! {proj_at['osm_msg']}")
+                if res_z["ok"]:
+                    proj_at["df_zonas_custom"] = res_z["df_zonas"]
+                    proj_at["geojson_zonas"] = res_z["geojson"]
+                    proj_at["osm_msg"] = res_z["msg"]
+                    proj_at["tipo_base_zonas"] = res_z["tipo_base"]
+                    proj_at["matriz_routes_dist"] = None
+                    proj_at["score_pois_google"] = None
+                st.success(f"Bases oficiais sincronizadas para **{ctx['cidade_nome']}/CE**!")
                 st.rerun()
 
     if proj_at["osm_msg"]:
-        st.info(f"🛰️ **Última coleta geoespacial:** {proj_at['osm_msg']}")
+        st.info(f"🛰️ **Base territorial ativa:** {proj_at['osm_msg']}")
 
-    # Bloco B: Editor Interativo de Zonas / Upload CSV / Download GeoJSON Voronoi
-    st.markdown("#### B. Zoneamento Ativo (Editar Bairros ou Subir CSV Próprio)")
+    # Bloco B: Editor Interativo de Zonas / Upload CSV / Download GeoJSON IBGE
+    st.markdown("#### B. Zoneamento Ativo (Bairros & Distritos Oficiais — Editável ou CSV Próprio)")
     if ctx["pronta"]:
-        cols_ed = [c for c in ["zona", "distrito", "situacao", "populacao", "lat", "lon", "renda_media_rs", "score_pois_ref"] if c in ctx["df_zonas"].columns]
+        cols_ed = [c for c in ["zona", "distrito", "situacao", "populacao", "lat", "lon", "renda_media_rs", "score_pois_ref", "origem"] if c in ctx["df_zonas"].columns]
         e_col1, e_col2 = st.columns([2.2, 1.0])
         with e_col1:
             df_edit = st.data_editor(
@@ -1021,8 +1163,9 @@ with tab_base:
             if st.button("✅ Aplicar Edições na Tabela de Zonas", use_container_width=False):
                 proj_at["df_zonas_custom"] = df_edit
                 geo_base_m = proj_at["dados_ibge"]["geojson_distritos"] if proj_at["dados_ibge"] else None
-                proj_at["geojson_zonas"] = gerar_poligonos_voronoi_ibge(df_edit, geo_base_m)
-                st.success("Zoneamento atualizado e polígonos Voronoi recalculados!")
+                if len(df_edit) != len(ctx["df_zonas"]):
+                    proj_at["geojson_zonas"] = gerar_poligonos_voronoi_ibge(df_edit, geo_base_m)
+                st.success("Zoneamento atualizado com sucesso!")
                 st.rerun()
         with e_col2:
             up_csv_z = st.file_uploader("Subir CSV de bairros/ZTs (`zona,populacao,lat,lon`)", type=["csv"], key=f"up_csv_{cod_ibge_at}")
@@ -1047,15 +1190,77 @@ with tab_base:
                     use_container_width=True,
                 )
     else:
-        st.warning(f"Clique no botão **🌐 Coletar IBGE + Bairros OSM ({ctx['cidade_nome']})** acima para carregar automaticamente os bairros e liberar todas as abas.")
+        st.warning(f"Clique em **🔄 Atualizar On-line (IBGE + SENATRAN + MUNIC — {ctx['cidade_nome']})** acima para carregar os bairros e liberar todas as abas.")
 
-    # Bloco C: Planos Anteriores (PDDU / PlanMob) + Corredores de Linha de Base + Frota Local
+    # Bloco C: Linha de Base Oficial On-line (Frota SENATRAN 2024 + IBGE MUNIC + Busca de Planos + Upload Opcional)
     st.markdown("---")
-    st.markdown("#### C. Linha de Base Documental (Planos Anteriores, Frota Local & Corredores Prioritários)")
-    pl1, pl2 = st.columns([1.3, 1.7])
+    st.markdown("#### C. Linha de Base Oficial On-line (Frota SENATRAN 2024, IBGE MUNIC & Planos Municipais)")
+
+    c_fr, c_mn = st.columns([1.15, 1.15])
+    with c_fr:
+        motoriz_mil = fm_info_at["frota_total"] / max(perfil_at.populacao_base / 1000.0, 1.0)
+        st.markdown(
+            f"""
+            <div style="background:#FFFFFF;border:1px solid {GOIA_BORDER};border-left:4px solid {GOIA_NAVY};border-radius:8px;padding:0.85rem 1rem;">
+                <div style="font-size:0.82rem;font-weight:700;color:{GOIA_NAVY};margin-bottom:0.45rem;">
+                    🚘 Frota Oficial Municipal — {fm_info_at['fonte_frota']}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45rem;font-size:0.84rem;">
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Total de Veículos</span><br><b>{fmt_int(fm_info_at['frota_total'])}</b></div>
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Motos / Motonetas</span><br><b>{fmt_int(fm_info_at['motos'])} ({fmt_dec(fm_info_at['pct_motos'], 1)}%)</b></div>
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Autos / Utilitários</span><br><b>{fmt_int(fm_info_at['autos'])} ({fmt_dec(fm_info_at['pct_autos'], 1)}%)</b></div>
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Ônibus / Micro</span><br><b>{fmt_int(fm_info_at['onibus'])}</b></div>
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Caminhões</span><br><b>{fmt_int(fm_info_at['caminhoes'])}</b></div>
+                    <div><span style="color:{GOIA_SLATE};font-size:0.75rem;">Motorização</span><br><b>{fmt_dec(motoriz_mil, 0)} veíc./mil hab.</b></div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c_mn:
+        mn = fm_info_at["munic"]
+
+        def _badge_munic(val: str) -> str:
+            v = str(val).strip()
+            if v.lower() == "sim":
+                return "<span style='background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:10px;font-weight:700;font-size:0.76rem;'>Sim</span>"
+            if v.lower() in ("não", "nao"):
+                return "<span style='background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:10px;font-weight:700;font-size:0.76rem;'>Não</span>"
+            return f"<span style='background:#E2E8F0;color:#334155;padding:2px 8px;border-radius:10px;font-weight:600;font-size:0.76rem;'>{v}</span>"
+
+        st.markdown(
+            f"""
+            <div style="background:#FFFFFF;border:1px solid {GOIA_BORDER};border-left:4px solid {GOIA_GOLD};border-radius:8px;padding:0.85rem 1rem;">
+                <div style="font-size:0.82rem;font-weight:700;color:{GOIA_NAVY};margin-bottom:0.45rem;">
+                    🏛️ Governança &amp; Planos Municipais — {mn['fonte']}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.4rem;font-size:0.83rem;">
+                    <div>Plano Diretor: {_badge_munic(mn['plano_diretor'])}</div>
+                    <div>PlanMob / Transporte: {_badge_munic(mn['planmob'])}</div>
+                    <div>Conselho de Transporte: {_badge_munic(mn['conselho_transp'])}</div>
+                    <div>Fundo de Transporte: {_badge_munic(mn['fundo_transp'])}</div>
+                    <div>Passe Livre PCD (TP): {_badge_munic(mn['passe_livre_pcd'])}</div>
+                    <div>Pop. Urbana Real (Censo): <b>{fmt_dec(float(row_ce['pct_urbana_est']), 1)}%</b></div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # Links diretos 1-clique para localizar PDFs oficiais do município (Plano Diretor, Leis Municipais e Painel PlanMob)
+    q_pddu = quote_plus(f'"Plano Diretor" "{ctx["cidade_nome"]}" Ceará filetype:pdf')
+    q_leis = quote_plus(f'site:leismunicipais.com.br "{ctx["cidade_nome"]}" "Plano Diretor" OR "Mobilidade"')
+    q_planmob = quote_plus(f'"Plano de Mobilidade" "{ctx["cidade_nome"]}" Ceará filetype:pdf')
+    lb1, lb2, lb3 = st.columns(3)
+    lb1.link_button(f"🔎 Buscar PDF do Plano Diretor ({ctx['cidade_nome']})", f"https://www.google.com/search?q={q_pddu}", use_container_width=True)
+    lb2.link_button(f"📜 Pesquisar Leis Municipais ({ctx['cidade_nome']})", f"https://www.google.com/search?q={q_leis}", use_container_width=True)
+    lb3.link_button("🏛️ Painel PlanMob (Min. das Cidades)", "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/mobilidade-urbana/plano-de-mobilidade-urbana", use_container_width=True)
+
+    st.markdown("")
+    pl1, pl2 = st.columns([1.25, 1.75])
     with pl1:
         arqs_pl = st.file_uploader(
-            "Anexar Plano Diretor (PDDU), PlanMob anterior ou Relatórios (.pdf, .docx, .txt, .md, .csv)",
+            "Anexar Plano Diretor (PDDU), PlanMob anterior ou Relatórios — opcional (.pdf, .docx, .txt, .md, .csv)",
             type=["pdf", "docx", "txt", "md", "csv"],
             accept_multiple_files=True,
             key=f"up_planos_{cod_ibge_at}",
@@ -1068,16 +1273,27 @@ with tab_base:
                 if d["aviso"]:
                     st.warning(d["aviso"])
 
-        f1, f2 = st.columns(2)
-        proj_at["frota_override"] = f1.number_input(
-            "Frota Municipal (SENATRAN/DETRAN)", 500, 10000000, int(perfil_at.frota_total), 500, key=f"fr_{cod_ibge_at}"
-        )
-        proj_at["motos_override"] = f2.slider(
-            "% Motos na Frota", 10.0, 75.0, float(perfil_at.pct_motos_frota), 1.0, key=f"mt_{cod_ibge_at}"
-        )
+        with st.expander("⚙️ Ajuste manual de frota (opcional — substituir SENATRAN 2024)", expanded=False):
+            st.caption("Use apenas se possuir boletim do DETRAN-CE mais recente que a base oficial IBGE/SENATRAN 2024.")
+            usar_ov_frota = st.checkbox(
+                "Substituir frota oficial manualmente",
+                value=bool(proj_at.get("frota_override") or proj_at.get("motos_override")),
+                key=f"chk_ov_fr_{cod_ibge_at}",
+            )
+            if usar_ov_frota:
+                f1, f2 = st.columns(2)
+                proj_at["frota_override"] = f1.number_input(
+                    "Frota Total", 500, 10000000, int(fm_info_at["frota_total"]), 500, key=f"fr_{cod_ibge_at}"
+                )
+                proj_at["motos_override"] = f2.slider(
+                    "% Motos", 10.0, 80.0, float(fm_info_at["pct_motos"]), 0.5, key=f"mt_{cod_ibge_at}"
+                )
+            else:
+                proj_at["frota_override"] = None
+                proj_at["motos_override"] = None
     with pl2:
         proj_at["diretrizes_txt"] = st.text_area(
-            "Diretrizes de Planos Anteriores / Observações Locais (incorporadas no PlanMob)",
+            "Diretrizes de Planos Anteriores / Observações Locais (incorporadas automaticamente no PlanMob)",
             value=proj_at["diretrizes_txt"],
             height=90,
             placeholder="Ex.: Corredor arterial saturado, previsão de terminal rodoviário, ciclovias previstas no Plano Diretor...",
@@ -1148,7 +1364,7 @@ with tab_base:
 # Guard para Abas 2..5 quando a cidade ainda não teve base coletada
 def _exigir_base_pronta() -> bool:
     if not ctx["pronta"]:
-        st.info(f"👈 Vá para a aba **🗂️ 1. Base & Zoneamento** e clique em **🌐 Coletar IBGE + Bairros OSM ({ctx['cidade_nome']})** para gerar a Matriz O/D e liberar esta visualização.")
+        st.info(f"👈 Vá para a aba **🗂️ 1. Base & Zoneamento** e clique em **🔄 Atualizar On-line (IBGE + SENATRAN + MUNIC — {ctx['cidade_nome']})** para gerar a Matriz O/D e liberar esta visualização.")
         return False
     return True
 
@@ -1621,4 +1837,4 @@ if mostrar_modo_tecnico:
         )
 
 st.markdown("---")
-st.caption("💡 GoIA — Tecnologia Aplicada à Gestão | SAD-OD & PlanMob v1.0 (184 Municípios do Ceará • IBGE + OSM + Google APIs + ACB BID)")
+st.caption("💡 GoIA — Tecnologia Aplicada à Gestão | SAD-OD & PlanMob v1.1 (184 Municípios do Ceará • IBGE Censo 2022 + SENATRAN 2024 + IBGE MUNIC + Google APIs + ACB BID)")

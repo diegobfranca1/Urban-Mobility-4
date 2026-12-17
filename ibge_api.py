@@ -23,6 +23,7 @@ import requests
 IBGE_LOCALIDADES_URL = "https://servicodados.ibge.gov.br/api/v1/localidades"
 IBGE_AGREGADOS_URL = "https://servicodados.ibge.gov.br/api/v3/agregados"
 IBGE_MALHAS_URL = "https://servicodados.ibge.gov.br/api/v3/malhas"
+IBGE_PESQUISAS_URL = "https://servicodados.ibge.gov.br/api/v1/pesquisas"
 
 COD_IBGE_BARBALHA = "2301901"
 COD_IBGE_JUAZEIRO_NORTE = "2307304"
@@ -159,6 +160,124 @@ def consultar_municipio_ibge(cod_ibge: str, timeout: int = 20) -> Dict[str, Any]
         resultado["erros"].append(f"Malha GeoJSON IBGE: {exc}")
 
     return resultado
+
+
+def consultar_frota_senatran_ibge(cod_ibge: str, ano: str = "2024", timeout: int = 15) -> Dict[str, Any]:
+    """
+    Consulta on-line a frota oficial de veículos (SENATRAN/DETRAN via IBGE Pesquisa 22)
+    para qualquer município brasileiro. Gratuito e sem API Key.
+    """
+    cod6 = str(cod_ibge).strip()[:6]
+    inds = "28120|28122|28123|28124|28125|28126|28127|28128|28129|28130|28132|78164"
+    url = f"{IBGE_PESQUISAS_URL}/22/periodos/{ano}/indicadores/{inds}/resultados/{cod6}"
+    try:
+        r = requests.get(url, headers={"User-Agent": "GoIA-SAD-OD/1.1"}, timeout=timeout)
+        if r.status_code != 200:
+            return {"ok": False, "erro": f"HTTP {r.status_code}"}
+        dados = r.json()
+        vals: Dict[int, int] = {}
+        for ind in dados:
+            iid = int(ind.get("id", 0))
+            res_list = ind.get("res") or []
+            if res_list:
+                raw = (res_list[0].get("res") or {}).get(ano)
+                vals[iid] = int(raw) if raw is not None and str(raw).isdigit() else 0
+        total = vals.get(28120, 0)
+        if total <= 0:
+            return {"ok": False, "erro": "Sem registros SENATRAN para o período."}
+        motos = vals.get(28128, 0) + vals.get(28129, 0) + vals.get(78164, 0)
+        autos = vals.get(28122, 0) + vals.get(28125, 0) + vals.get(28126, 0) + vals.get(28132, 0)
+        onibus = vals.get(28130, 0) + vals.get(28127, 0)
+        caminhoes = vals.get(28123, 0) + vals.get(28124, 0)
+        return {
+            "ok": True,
+            "ano": ano,
+            "frota_total": total,
+            "motos": motos,
+            "autos": autos,
+            "onibus": onibus,
+            "caminhoes": caminhoes,
+            "pct_motos": round(100.0 * motos / total, 1),
+            "pct_autos": round(100.0 * autos / total, 1),
+            "fonte": f"IBGE Pesquisa 22 / SENATRAN ({ano})",
+        }
+    except Exception as exc:
+        return {"ok": False, "erro": str(exc)}
+
+
+def consultar_munic_ibge(cod_ibge: str, timeout: int = 15) -> Dict[str, Any]:
+    """
+    Consulta on-line o perfil institucional e de planejamento urbano/mobilidade na API IBGE MUNIC
+    (Pesquisa 1): Plano Diretor, PlanMob/Plano de Transporte, Conselho, Fundo e Passe Livre PCD.
+    """
+    cod6 = str(cod_ibge).strip()[:6]
+    consultas = [
+        ("2020", "92059|92071|92094"),
+        ("2021", "94437|94441"),
+        ("2023", "284260|284308"),
+    ]
+    res_map: Dict[int, str] = {}
+    erros: List[str] = []
+    for ano, inds in consultas:
+        url = f"{IBGE_PESQUISAS_URL}/1/periodos/{ano}/indicadores/{inds}/resultados/{cod6}"
+        try:
+            r = requests.get(url, headers={"User-Agent": "GoIA-SAD-OD/1.1"}, timeout=timeout)
+            if r.status_code == 200:
+                for ind in r.json():
+                    iid = int(ind.get("id", 0))
+                    res_list = ind.get("res") or []
+                    if res_list:
+                        val = str((res_list[0].get("res") or {}).get(ano, "")).strip()
+                        if val and val != "-":
+                            res_map[iid] = val
+        except Exception as exc:
+            erros.append(f"MUNIC {ano}: {exc}")
+
+    pd_status = res_map.get(94437) or res_map.get(284260) or "Sem informação"
+    elab_pd = res_map.get(94441, "Sem informação")
+    planmob = res_map.get(92059, "Sem informação")
+    conselho = res_map.get(92071, "Sem informação")
+    fundo = res_map.get(92094, "Sem informação")
+    passe_pcd = res_map.get(284308, "Sem informação")
+
+    return {
+        "ok": len(res_map) > 0,
+        "plano_diretor": pd_status,
+        "elaborando_plano_diretor": elab_pd,
+        "planmob": planmob,
+        "conselho_transp": conselho,
+        "fundo_transp": fundo,
+        "passe_livre_pcd": passe_pcd,
+        "fonte": "IBGE MUNIC (Pesquisa 1 — 2020/2021/2023)",
+        "erros": erros,
+    }
+
+
+def consultar_bairros_sidra_ibge(cod_ibge: str, timeout: int = 15) -> List[Dict[str, Any]]:
+    """
+    Consulta on-line os bairros oficiais do IBGE Censo 2022 (Tabela SIDRA 9923 — Nível N102)
+    com população residente exata para qualquer município brasileiro.
+    """
+    cod7 = str(cod_ibge).strip()
+    url = f"{IBGE_AGREGADOS_URL}/9923/periodos/2022/variaveis/93?localidades=N102[N6[{cod7}]]"
+    bairros: List[Dict[str, Any]] = []
+    try:
+        r = requests.get(url, headers={"User-Agent": "GoIA-SAD-OD/1.1"}, timeout=timeout)
+        if r.status_code != 200:
+            return bairros
+        js = r.json()
+        series = js[0]["resultados"][0]["series"]
+        for s in series:
+            loc = s.get("localidade") or {}
+            nome_full = str(loc.get("nome", "")).strip()
+            nome_limpo = nome_full.split(" - ")[0].strip() if " - " in nome_full else nome_full
+            val = (s.get("serie") or {}).get("2022")
+            pop = int(val) if val is not None and str(val).isdigit() else 0
+            if nome_limpo:
+                bairros.append({"cod_bairro": str(loc.get("id", "")), "nome": nome_limpo, "populacao": pop})
+    except Exception:
+        pass
+    return bairros
 
 
 def _extrair_aneis_geojson(geojson: Optional[Dict[str, Any]]) -> List[List[Tuple[float, float]]]:
